@@ -1,0 +1,59 @@
+{
+  "mode": "live",
+  "split": "held_out",
+  "delay_sec": 4.0,
+  "overall": {
+    "agent": {
+      "count": 10,
+      "decision_accuracy_pct": 100.0,
+      "missed_recovery_rate_pct": 0.0,
+      "false_positive_rate_pct": 0.0,
+      "verbatim_quote_accuracy_pct": 100.0,
+      "payout_math_accuracy_pct": 100.0
+    },
+    "baseline": {
+      "count": 10,
+      "decision_accuracy_pct": 70.0,
+      "missed_recovery_rate_pct": 100.0,
+      "false_positive_rate_pct": 0.0,
+      "verbatim_quote_accuracy_pct": 100.0,
+      "payout_math_accuracy_pct": 70.0
+    }
+  },
+  "dev_20": {
+    "agent": {
+      "count": 0,
+      "decision_accuracy_pct": 0.0,
+      "missed_recovery_rate_pct": 0.0,
+      "false_positive_rate_pct": 0.0,
+      "verbatim_quote_accuracy_pct": 100.0,
+      "payout_math_accuracy_pct": 0.0
+    },
+    "baseline": {
+      "count": 0,
+      "decision_accuracy_pct": 0.0,
+      "missed_recovery_rate_pct": 0.0,
+      "false_positive_rate_pct": 0.0,
+      "verbatim_quote_accuracy_pct": 100.0,
+      "payout_math_accuracy_pct": 0.0
+    }
+  },
+  "held_out_10": {
+    "agent": {
+      "count": 10,
+      "decision_accuracy_pct": 100.0,
+      "missed_recovery_rate_pct": 0.0,
+      "false_positive_rate_pct": 0.0,
+      "verbatim_quote_accuracy_pct": 100.0,
+      "payout_math_accuracy_pct": 100.0
+    },
+    "baseline": {
+      "count": 10,
+      "decision_accuracy_pct": 70.0,
+      "missed_recovery_rate_pct": 100.0,
+      "false_positive_rate_pct": 0.0,
+      "verbatim_quote_accuracy_pct": 100.0,
+      "payout_math_accuracy_pct": 70.0
+    }
+  }
+}

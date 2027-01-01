@@ -1,0 +1,17 @@
+{
+  "claim_id": "CLM-003",
+  "loss_date": "2026-11-10",
+  "policy_number": "POL-IN-2026-00301",
+  "insured_name": "Karthik Iyer",
+  "insured_vehicle": "TN09JK2211",
+  "insured_insurer": "Bharati Motor General Insurance",
+  "insured_cover_type": "comprehensive",
+  "insured_kfk_signatory": true,
+  "other_vehicle": "TN10LM3344",
+  "other_insurer": "Coromandel Regional Insurer (Non-Signatory)",
+  "other_kfk_signatory": false,
+  "other_cover_type": "third_party_only",
+  "insurer_paid": 29000.0,
+  "deductible": 1000.0,
+  "adjuster_notes": "Insured Karthik Iyer (+91-9811223344) reported damage to TN09JK2211 involving TN10LM3344 at T Nagar Parking Lot, Chennai. Police FIR and repair invoice attached for cause verification."
+}

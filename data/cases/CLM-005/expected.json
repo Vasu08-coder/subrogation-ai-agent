@@ -1,0 +1,10 @@
+{
+  "claim_id": "CLM-005",
+  "split": "dev",
+  "category": "clear_third_party_fault",
+  "decision": "yes",
+  "fault_percent": 100,
+  "recoverable_amount": 45000.0,
+  "rule_id": "PARKED_VEHICLE_HIT",
+  "knock_for_knock_blocked": false
+}

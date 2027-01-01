@@ -1,0 +1,17 @@
+{
+  "claim_id": "CLM-005",
+  "loss_date": "2026-11-10",
+  "policy_number": "POL-IN-2026-00501",
+  "insured_name": "Suresh Patel",
+  "insured_vehicle": "GJ01ST9900",
+  "insured_insurer": "Bharati Motor General Insurance",
+  "insured_cover_type": "comprehensive",
+  "insured_kfk_signatory": true,
+  "other_vehicle": "GJ05UV1122",
+  "other_insurer": "Saurashtra Regional Assurance (Non-Signatory)",
+  "other_kfk_signatory": false,
+  "other_cover_type": "third_party_only",
+  "insurer_paid": 42000.0,
+  "deductible": 3000.0,
+  "adjuster_notes": "Insured Suresh Patel (+91-9811223344) reported damage to GJ01ST9900 involving GJ05UV1122 at Prahlad Nagar Sector 4, Ahmedabad. Police FIR and repair invoice attached for cause verification."
+}

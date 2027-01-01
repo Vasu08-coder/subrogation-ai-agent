@@ -1,0 +1,17 @@
+{
+  "claim_id": "CLM-022",
+  "loss_date": "2026-11-10",
+  "policy_number": "POL-IN-2026-02201",
+  "insured_name": "Rahul Saxena",
+  "insured_vehicle": "DL3CEE5566",
+  "insured_insurer": "Bharati Motor General Insurance",
+  "insured_cover_type": "comprehensive",
+  "insured_kfk_signatory": true,
+  "other_vehicle": "HR26FF7788",
+  "other_insurer": "Yamuna Regional Assurance (Non-Signatory)",
+  "other_kfk_signatory": false,
+  "other_cover_type": "third_party_only",
+  "insurer_paid": 44000.0,
+  "deductible": 2000.0,
+  "adjuster_notes": "Insured Rahul Saxena (+91-9811223344) reported damage to DL3CEE5566 involving HR26FF7788 at Dhaula Kuan Loop, New Delhi. Police FIR and repair invoice attached for cause verification."
+}

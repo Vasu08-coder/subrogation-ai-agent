@@ -1,0 +1,95 @@
+version: "1.0"
+jurisdiction: "India"
+disclaimer: >
+  Portfolio demonstration ruleset inspired by GI Council Knock-for-Knock principles,
+  the Motor Vehicles Act, 1988, and the Motor Vehicles (Driving) Regulations, 2017.
+  Not legal advice.
+
+knock_for_knock:
+  rule_id: "KFK_SIGNATORY_BLOCKED"
+  title: "GI Council Knock-for-Knock Inter-Insurer Agreement"
+  source: "General Insurance Council (GI Council) Knock-for-Knock Agreement"
+  description: >
+    Under India's Knock-for-Knock agreement, signatory motor insurers bear their own
+    own-damage (OD) repair losses and waive inter-insurer subrogation recovery against
+    another signatory insurer, except where an exclusion applies (e.g., third-party-only
+    cover or non-signatory insurer).
+  exceptions:
+    - "other_insurer_non_signatory"
+    - "third_party_only_policy"
+
+decision_thresholds:
+  min_fault_percent_for_yes: 50
+  require_verified_quotes: true
+
+liability_rules:
+  - rule_id: "PARKED_VEHICLE_HIT"
+    title: "Hitting a Legally Parked or Stationary Vehicle"
+    source: "Motor Vehicles (Driving) Regulations, 2017"
+    citation: "Regulation 22 (Stopping and Parking) & Regulation 5 (General Duties of Driver)"
+    starting_fault_percent: 100
+    decision_if_verified: "yes"
+    description: >
+      A moving vehicle striking a legally parked or stationary vehicle is 100% at fault
+      unless contrary evidence shows illegal/hazardous unlit parking.
+
+  - rule_id: "REAR_END_COLLISION"
+    title: "Rear-End Collision (Failure to Maintain Safe Distance)"
+    source: "Motor Vehicles (Driving) Regulations, 2017"
+    citation: "Regulation 17 (Following Distance) & Motor Vehicles Act, 1988 s.184"
+    starting_fault_percent: 100
+    decision_if_verified: "yes"
+    description: >
+      A vehicle striking a stopped or slowing vehicle from behind failed to maintain
+      a safe following distance and is 100% at fault unless contrary evidence exists.
+
+  - rule_id: "REVERSING_INTO_VEHICLE"
+    title: "Unsafe Reversing into Another Vehicle"
+    source: "Motor Vehicles (Driving) Regulations, 2017"
+    citation: "Regulation 15 (Reversing)"
+    starting_fault_percent: 100
+    decision_if_verified: "yes"
+    description: >
+      A driver reversing without ensuring clear space behind the vehicle is 100% at fault.
+
+  - rule_id: "WRONG_SIDE_OR_SIGNAL_VIOLATION"
+    title: "Wrong-Side Driving or Traffic Signal Violation"
+    source: "Motor Vehicles Act, 1988 & Driving Regulations, 2017"
+    citation: "Motor Vehicles Act, 1988 s.184 (Dangerous Driving) & Regulation 5/11"
+    starting_fault_percent: 100
+    decision_if_verified: "yes"
+    description: >
+      Third-party vehicle jumping a red light or driving against one-way/wrong side
+      is 100% at fault when corroborated by FIR or witness evidence.
+
+  - rule_id: "SIMULTANEOUS_LANE_CHANGE"
+    title: "Simultaneous Lane-Change Collision"
+    source: "Motor Vehicles (Driving) Regulations, 2017"
+    citation: "Regulation 12 (Changing Lanes) & Comparative Negligence"
+    starting_fault_percent: 50
+    decision_if_verified: "unclear"
+    escalate_to_human: true
+    description: >
+      When both drivers simultaneously change lanes or evidence supports shared fault,
+      route to a human claims adjuster with a 50% starting comparison for confirmation.
+
+  - rule_id: "INSURED_AT_FAULT_OR_ACT_OF_GOD"
+    title: "Single-Vehicle Crash, Natural Hazard, or Insured at Fault"
+    source: "Motor Vehicles Act, 1988 / Standard Motor Policy"
+    citation: "No Third-Party Tortious Liability"
+    starting_fault_percent: 0
+    decision_if_verified: "no"
+    description: >
+      No third-party fault established (e.g., insured hit stationary object, flood/tree
+      damage, or insured caused collision). Subrogation recovery is not eligible.
+
+  - rule_id: "CONFLICTING_OR_INSUFFICIENT_EVIDENCE"
+    title: "Conflicting Statements or Missing Essential Facts"
+    source: "Subrogation Audit Standard"
+    citation: "Human Review Required"
+    starting_fault_percent: 0
+    decision_if_verified: "unclear"
+    escalate_to_human: true
+    description: >
+      Statements conflict (e.g., FIR vs. witness), critical fields are missing, or
+      cited quotes cannot be verified verbatim in source documents.

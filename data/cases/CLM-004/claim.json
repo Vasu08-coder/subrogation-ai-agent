@@ -1,0 +1,17 @@
+{
+  "claim_id": "CLM-004",
+  "loss_date": "2026-11-10",
+  "policy_number": "POL-IN-2026-00401",
+  "insured_name": "Divya Menon",
+  "insured_vehicle": "KL07NP5566",
+  "insured_insurer": "Bharati Motor General Insurance",
+  "insured_cover_type": "comprehensive",
+  "insured_kfk_signatory": true,
+  "other_vehicle": "KL01QR7788",
+  "other_insurer": "Malabar Motor Co-op (Non-Signatory)",
+  "other_kfk_signatory": false,
+  "other_cover_type": "third_party_only",
+  "insurer_paid": 55000.0,
+  "deductible": 5000.0,
+  "adjuster_notes": "Insured Divya Menon (+91-9811223344) reported damage to KL07NP5566 involving KL01QR7788 at MG Road Junction, Kochi. Police FIR and repair invoice attached for cause verification."
+}

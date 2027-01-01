@@ -1,0 +1,10 @@
+{
+  "claim_id": "CLM-003",
+  "split": "dev",
+  "category": "clear_third_party_fault",
+  "decision": "yes",
+  "fault_percent": 100,
+  "recoverable_amount": 30000.0,
+  "rule_id": "REVERSING_INTO_VEHICLE",
+  "knock_for_knock_blocked": false
+}

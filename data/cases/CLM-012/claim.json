@@ -1,0 +1,17 @@
+{
+  "claim_id": "CLM-012",
+  "loss_date": "2026-11-15",
+  "policy_number": "POL-IN-2026-01202",
+  "insured_name": "Gaurav Mishra",
+  "insured_vehicle": "MP09NP3344",
+  "insured_insurer": "Bharati Motor General Insurance",
+  "insured_cover_type": "comprehensive",
+  "insured_kfk_signatory": true,
+  "other_vehicle": "MP09QR5566",
+  "other_insurer": "Vindhya Regional (Non-Signatory)",
+  "other_kfk_signatory": false,
+  "other_cover_type": "third_party_only",
+  "insurer_paid": 24000.0,
+  "deductible": 1000.0,
+  "adjuster_notes": "Insured Gaurav Mishra lost control of MP09NP3344 during lane merge and struck MP09QR5566."
+}

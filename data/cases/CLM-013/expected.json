@@ -1,0 +1,10 @@
+{
+  "claim_id": "CLM-013",
+  "split": "dev",
+  "category": "shared_fault_50_50",
+  "decision": "unclear",
+  "fault_percent": 50,
+  "recoverable_amount": 0.0,
+  "rule_id": "SIMULTANEOUS_LANE_CHANGE",
+  "knock_for_knock_blocked": false
+}

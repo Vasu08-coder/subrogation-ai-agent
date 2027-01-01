@@ -1,0 +1,10 @@
+{
+  "claim_id": "CLM-030",
+  "split": "held_out",
+  "category": "missing_or_conflicting",
+  "decision": "unclear",
+  "fault_percent": 0,
+  "recoverable_amount": 0.0,
+  "rule_id": "CONFLICTING_OR_INSUFFICIENT_EVIDENCE",
+  "knock_for_knock_blocked": false
+}

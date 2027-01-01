@@ -1,0 +1,17 @@
+{
+  "claim_id": "CLM-023",
+  "loss_date": "2026-11-10",
+  "policy_number": "POL-IN-2026-02301",
+  "insured_name": "Meera Reddy",
+  "insured_vehicle": "TS09GG8899",
+  "insured_insurer": "Bharati Motor General Insurance",
+  "insured_cover_type": "comprehensive",
+  "insured_kfk_signatory": true,
+  "other_vehicle": "AP28HH0011",
+  "other_insurer": "Godavari Mutual Insurance (Non-Signatory)",
+  "other_kfk_signatory": false,
+  "other_cover_type": "third_party_only",
+  "insurer_paid": 37000.0,
+  "deductible": 3000.0,
+  "adjuster_notes": "Insured Meera Reddy (+91-9811223344) reported damage to TS09GG8899 involving AP28HH0011 at Banjara Hills Road No 12, Hyderabad. Police FIR and repair invoice attached for cause verification."
+}

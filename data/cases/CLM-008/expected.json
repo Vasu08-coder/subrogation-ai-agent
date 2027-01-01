@@ -1,0 +1,10 @@
+{
+  "claim_id": "CLM-008",
+  "split": "dev",
+  "category": "knock_for_knock_or_own_fault",
+  "decision": "no",
+  "fault_percent": 0,
+  "recoverable_amount": 0.0,
+  "rule_id": "KFK_SIGNATORY_BLOCKED",
+  "knock_for_knock_blocked": true
+}

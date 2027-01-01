@@ -1,0 +1,17 @@
+{
+  "claim_id": "CLM-007",
+  "loss_date": "2026-11-10",
+  "policy_number": "POL-IN-2026-00701",
+  "insured_name": "Manish Tiwari",
+  "insured_vehicle": "UP32AA7788",
+  "insured_insurer": "Bharati Motor General Insurance",
+  "insured_cover_type": "comprehensive",
+  "insured_kfk_signatory": true,
+  "other_vehicle": "UP16BB9900",
+  "other_insurer": "Awadh Motor Insurers (Non-Signatory)",
+  "other_kfk_signatory": false,
+  "other_cover_type": "third_party_only",
+  "insurer_paid": 26000.0,
+  "deductible": 2000.0,
+  "adjuster_notes": "Insured Manish Tiwari (+91-9811223344) reported damage to UP32AA7788 involving UP16BB9900 at Gomti Nagar Ring Road, Lucknow. Police FIR and repair invoice attached for cause verification."
+}

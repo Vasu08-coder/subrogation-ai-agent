@@ -1,0 +1,17 @@
+{
+  "claim_id": "CLM-001",
+  "loss_date": "2026-11-10",
+  "policy_number": "POL-IN-2026-00101",
+  "insured_name": "Aarav Sharma",
+  "insured_vehicle": "MH12AB1234",
+  "insured_insurer": "Bharati Motor General Insurance",
+  "insured_cover_type": "comprehensive",
+  "insured_kfk_signatory": true,
+  "other_vehicle": "MH14CD5678",
+  "other_insurer": "Apex Regional Mutual (Non-Signatory)",
+  "other_kfk_signatory": false,
+  "other_cover_type": "third_party_only",
+  "insurer_paid": 38000.0,
+  "deductible": 2000.0,
+  "adjuster_notes": "Insured Aarav Sharma (+91-9811223344) reported damage to MH12AB1234 involving MH14CD5678 at Gate 3, Hinjewadi Phase 2, Pune. Police FIR and repair invoice attached for cause verification."
+}

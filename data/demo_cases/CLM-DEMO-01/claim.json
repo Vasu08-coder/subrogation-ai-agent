@@ -1,0 +1,17 @@
+{
+  "claim_id": "CLM-DEMO-01",
+  "loss_date": "2026-11-12",
+  "policy_number": "POL-IN-2026-88412",
+  "insured_name": "Aarav Sharma",
+  "insured_vehicle": "MH12AB1234",
+  "insured_insurer": "Bharati Motor General Insurance",
+  "insured_cover_type": "comprehensive",
+  "insured_kfk_signatory": true,
+  "other_vehicle": "MH14CD5678",
+  "other_insurer": "Apex Regional Mutual (Non-Signatory)",
+  "other_kfk_signatory": false,
+  "other_cover_type": "third_party_only",
+  "insurer_paid": 38000.0,
+  "deductible": 2000.0,
+  "adjuster_notes": "Insured Aarav Sharma (+91-9876543210, aarav@example.com) reported rear damage to MH12AB1234 while parked outside office gate. See attached Police FIR and repair invoice."
+}

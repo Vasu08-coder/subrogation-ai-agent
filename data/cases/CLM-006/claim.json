@@ -1,0 +1,17 @@
+{
+  "claim_id": "CLM-006",
+  "loss_date": "2026-11-10",
+  "policy_number": "POL-IN-2026-00601",
+  "insured_name": "Ananya Chatterjee",
+  "insured_vehicle": "WB02WX3344",
+  "insured_insurer": "Bharati Motor General Insurance",
+  "insured_cover_type": "comprehensive",
+  "insured_kfk_signatory": true,
+  "other_vehicle": "WB06YZ5566",
+  "other_insurer": "Bengal Mutual Assurance (Non-Signatory)",
+  "other_kfk_signatory": false,
+  "other_cover_type": "third_party_only",
+  "insurer_paid": 34000.0,
+  "deductible": 2000.0,
+  "adjuster_notes": "Insured Ananya Chatterjee (+91-9811223344) reported damage to WB02WX3344 involving WB06YZ5566 at EM Bypass Crossing, Kolkata. Police FIR and repair invoice attached for cause verification."
+}

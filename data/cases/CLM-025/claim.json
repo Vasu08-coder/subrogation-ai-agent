@@ -1,0 +1,17 @@
+{
+  "claim_id": "CLM-025",
+  "loss_date": "2026-11-15",
+  "policy_number": "POL-IN-2026-02502",
+  "insured_name": "Deepak Bansal",
+  "insured_vehicle": "PB10GH2233",
+  "insured_insurer": "Bharati Motor General Insurance",
+  "insured_cover_type": "comprehensive",
+  "insured_kfk_signatory": true,
+  "other_vehicle": "PB10JK4455",
+  "other_insurer": "Premier General Insurance (Signatory)",
+  "other_kfk_signatory": true,
+  "other_cover_type": "comprehensive",
+  "insurer_paid": 27000.0,
+  "deductible": 1000.0,
+  "adjuster_notes": "Vehicle PB10JK4455 rear-ended stationary PB10GH2233 at traffic junction. Both Bharati Motor General and Premier General Insurance (Signatory) are GI Council Knock-for-Knock signatories."
+}

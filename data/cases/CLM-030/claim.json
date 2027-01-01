@@ -1,0 +1,17 @@
+{
+  "claim_id": "CLM-030",
+  "loss_date": "2026-11-26",
+  "policy_number": "POL-IN-2026-03004",
+  "insured_name": "Swati Deshpande",
+  "insured_vehicle": "MH12BB3344",
+  "insured_insurer": "Bharati Motor General Insurance",
+  "insured_cover_type": "comprehensive",
+  "insured_kfk_signatory": true,
+  "other_vehicle": "MH12CC5566",
+  "other_insurer": null,
+  "other_kfk_signatory": false,
+  "other_cover_type": "unknown",
+  "insurer_paid": 31000.0,
+  "deductible": 2000.0,
+  "adjuster_notes": "Insured Swati Deshpande reported damage to MH12BB3344; MH12CC5566 noted at scene, but third-party insurer and FIR cause are missing."
+}

@@ -1,0 +1,17 @@
+{
+  "claim_id": "CLM-018",
+  "loss_date": "2026-11-26",
+  "policy_number": "POL-IN-2026-01804",
+  "insured_name": "Harish Gowda",
+  "insured_vehicle": "KA01PQ1122",
+  "insured_insurer": "Bharati Motor General Insurance",
+  "insured_cover_type": "comprehensive",
+  "insured_kfk_signatory": true,
+  "other_vehicle": "KA03RS3344",
+  "other_insurer": "Mysore Regional (Non-Signatory)",
+  "other_kfk_signatory": false,
+  "other_cover_type": "unknown",
+  "insurer_paid": 29000.0,
+  "deductible": 1500.0,
+  "adjuster_notes": "Intersection collision between KA01PQ1122 and KA03RS3344. Conflicting accounts in FIR and witness note."
+}

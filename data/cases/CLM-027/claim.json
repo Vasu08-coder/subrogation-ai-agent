@@ -1,0 +1,17 @@
+{
+  "claim_id": "CLM-027",
+  "loss_date": "2026-11-20",
+  "policy_number": "POL-IN-2026-02703",
+  "insured_name": "Aditya Nair",
+  "insured_vehicle": "KL01NP9900",
+  "insured_insurer": "Bharati Motor General Insurance",
+  "insured_cover_type": "comprehensive",
+  "insured_kfk_signatory": true,
+  "other_vehicle": "TN07QR1122",
+  "other_insurer": "Southern Regional (Non-Signatory)",
+  "other_kfk_signatory": false,
+  "other_cover_type": "third_party_only",
+  "insurer_paid": 32000.0,
+  "deductible": 2000.0,
+  "adjuster_notes": "Side-swipe collision between KL01NP9900 and TN07QR1122 during highway merge."
+}

@@ -1,0 +1,17 @@
+{
+  "claim_id": "CLM-009",
+  "loss_date": "2026-11-15",
+  "policy_number": "POL-IN-2026-00902",
+  "insured_name": "Arjun Kapoor",
+  "insured_vehicle": "MH03AB9988",
+  "insured_insurer": "Bharati Motor General Insurance",
+  "insured_cover_type": "comprehensive",
+  "insured_kfk_signatory": true,
+  "other_vehicle": "MH01XY7766",
+  "other_insurer": "Metro General Insurance (Signatory)",
+  "other_kfk_signatory": true,
+  "other_cover_type": "comprehensive",
+  "insurer_paid": 31000.0,
+  "deductible": 1500.0,
+  "adjuster_notes": "Vehicle MH01XY7766 rear-ended stationary MH03AB9988 at traffic junction. Both Bharati Motor General and Metro General Insurance (Signatory) are GI Council Knock-for-Knock signatories."
+}

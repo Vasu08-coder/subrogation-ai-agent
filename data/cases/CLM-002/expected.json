@@ -1,0 +1,10 @@
+{
+  "claim_id": "CLM-002",
+  "split": "dev",
+  "category": "clear_third_party_fault",
+  "decision": "yes",
+  "fault_percent": 100,
+  "recoverable_amount": 50000.0,
+  "rule_id": "REAR_END_COLLISION",
+  "knock_for_knock_blocked": false
+}

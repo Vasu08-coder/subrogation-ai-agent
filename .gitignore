@@ -1,0 +1,16 @@
+.env
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.db
+data/profiles/
+data/uploads/
+data/generated_pdfs/*.pdf
+*.log
+*.zip
+credentials/
+*service_account*.json
+*credentials*.json
+google-key.json

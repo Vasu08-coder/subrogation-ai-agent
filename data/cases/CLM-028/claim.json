@@ -1,0 +1,17 @@
+{
+  "claim_id": "CLM-028",
+  "loss_date": "2026-11-20",
+  "policy_number": "POL-IN-2026-02803",
+  "insured_name": "Kiran Pawar",
+  "insured_vehicle": "MH14ST3344",
+  "insured_insurer": "Bharati Motor General Insurance",
+  "insured_cover_type": "comprehensive",
+  "insured_kfk_signatory": true,
+  "other_vehicle": "MH12UV5566",
+  "other_insurer": "Sahyadri Mutual (Non-Signatory)",
+  "other_kfk_signatory": false,
+  "other_cover_type": "third_party_only",
+  "insurer_paid": 25000.0,
+  "deductible": 1000.0,
+  "adjuster_notes": "Side-swipe collision between MH14ST3344 and MH12UV5566 during highway merge."
+}

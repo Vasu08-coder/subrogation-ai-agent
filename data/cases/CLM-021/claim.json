@@ -1,0 +1,17 @@
+{
+  "claim_id": "CLM-021",
+  "loss_date": "2026-11-10",
+  "policy_number": "POL-IN-2026-02101",
+  "insured_name": "Pooja Kulkarni",
+  "insured_vehicle": "KA03CC1122",
+  "insured_insurer": "Bharati Motor General Insurance",
+  "insured_cover_type": "comprehensive",
+  "insured_kfk_signatory": true,
+  "other_vehicle": "KA05DD3344",
+  "other_insurer": "Kaveri Regional Mutual (Non-Signatory)",
+  "other_kfk_signatory": false,
+  "other_cover_type": "third_party_only",
+  "insurer_paid": 62000.0,
+  "deductible": 3000.0,
+  "adjuster_notes": "Insured Pooja Kulkarni (+91-9811223344) reported damage to KA03CC1122 involving KA05DD3344 at Indiranagar 100ft Road, Bengaluru. Police FIR and repair invoice attached for cause verification."
+}

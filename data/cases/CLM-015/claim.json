@@ -1,0 +1,17 @@
+{
+  "claim_id": "CLM-015",
+  "loss_date": "2026-11-20",
+  "policy_number": "POL-IN-2026-01503",
+  "insured_name": "Shreya Sen",
+  "insured_vehicle": "WB04EF1122",
+  "insured_insurer": "Bharati Motor General Insurance",
+  "insured_cover_type": "comprehensive",
+  "insured_kfk_signatory": true,
+  "other_vehicle": "WB08GH3344",
+  "other_insurer": "Eastern Motor Co-op (Non-Signatory)",
+  "other_kfk_signatory": false,
+  "other_cover_type": "third_party_only",
+  "insurer_paid": 22000.0,
+  "deductible": 1500.0,
+  "adjuster_notes": "Side-swipe collision between WB04EF1122 and WB08GH3344 during highway merge."
+}

@@ -1,0 +1,10 @@
+{
+  "claim_id": "CLM-026",
+  "split": "held_out",
+  "category": "knock_for_knock_or_own_fault",
+  "decision": "no",
+  "fault_percent": 0,
+  "recoverable_amount": 0.0,
+  "rule_id": "INSURED_AT_FAULT_OR_ACT_OF_GOD",
+  "knock_for_knock_blocked": false
+}

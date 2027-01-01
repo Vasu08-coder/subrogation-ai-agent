@@ -1,0 +1,17 @@
+{
+  "claim_id": "CLM-DEMO-04",
+  "loss_date": "2026-11-25",
+  "policy_number": "POL-IN-2026-99104",
+  "insured_name": "Sneha Kulkarni",
+  "insured_vehicle": "MH02XY7788",
+  "insured_insurer": "Bharati Motor General Insurance",
+  "insured_cover_type": "comprehensive",
+  "insured_kfk_signatory": true,
+  "other_vehicle": "MH04PQ3344",
+  "other_insurer": null,
+  "other_kfk_signatory": false,
+  "other_cover_type": "unknown",
+  "insurer_paid": 52000.0,
+  "deductible": 3000.0,
+  "adjuster_notes": "Insured Sneha Kulkarni (+91-9988776655) filed FNOL for front bumper damage to MH02XY7788. Third-party vehicle MH04PQ3344 noted, but adverse insurer and Police FIR details are not yet uploaded."
+}
