@@ -40,27 +40,11 @@ from tools.masking import PIIMasker
 from tools.pdf_reader import PageText
 
 load_dotenv()
-st.set_page_config(page_title="KnockCheck AI — Subrogation Recovery", page_icon="🛡️", layout="wide")
+st.set_page_config(page_title="KnockCheck AI — Subrogation Recovery", layout="wide")
 ui.html(ui.CSS)
 
 S = st.session_state
 PAGES = ["Dashboard", "Claims queue", "New claim", "Import claims", "Claim workbench", "How it works"]
-PAGE_LABELS = {
-    "Dashboard": "📊  Dashboard",
-    "Claims queue": "📁  Claims queue",
-    "New claim": "➕  New claim",
-    "Import claims": "📥  Import claims",
-    "Claim workbench": "🛡️  Claim workbench",
-    "How it works": "📘  How it works",
-}
-PAGE_CRUMBS = {
-    "Dashboard": "Overview",
-    "Claims queue": "All claims",
-    "New claim": "New claim intake",
-    "Import claims": "Bulk import",
-    "Claim workbench": "Claim detail",
-    "How it works": "How it works",
-}
 COVERS = ["comprehensive", "third_party_only", "unknown"]
 COVER_NAMES = {
     "comprehensive": "Comprehensive",
@@ -334,23 +318,23 @@ with st.sidebar:
         '<div class="sb-brand-sub">Adjuster workspace</div>'
         "</div>"
     )
-    nav_idx = PAGES.index(S.page) if S.page in PAGES else 0
-    chosen_page = st.radio(
-        "Navigation",
-        PAGES,
-        index=nav_idx,
-        format_func=lambda p: PAGE_LABELS.get(p, p),
-        label_visibility="collapsed",
-    )
-    if chosen_page != S.page:
-        S.page = chosen_page
-        st.rerun()
+    for p in PAGES:
+        is_active = S.page == p
+        if st.button(
+            p,
+            key=f"sb_nav_{p.lower().replace(' ', '_')}",
+            type="primary" if is_active else "secondary",
+            width="stretch",
+        ):
+            if not is_active:
+                S.page = p
+                st.rerun()
 
     st.divider()
     user_role = S.get("user_role", "Motor Claims Adjuster")
     ui.profile_card(S.user, user_role)
     p_col, s_col = st.columns(2)
-    with p_col.popover("👤 Profile", width="stretch"):
+    with p_col.popover("Profile", width="stretch"):
         st.markdown(f"**{S.user}**")
         new_role = st.selectbox(
             "Role",
@@ -369,35 +353,6 @@ with st.sidebar:
     if s_col.button("Sign out", width="stretch"):
         S.clear()
         st.rerun()
-    st.caption("Internship project submission for ValueMomentum. Not a ValueMomentum product.")
-
-
-def _render_workspace_topbar() -> None:
-    crumb = PAGE_CRUMBS.get(S.page, S.page)
-    initials = ui.user_initials(S.user)
-    c_crumb, c_search, c_av = st.columns([2.8, 1.5, 0.28])
-    c_crumb.markdown(
-        f'<div class="topbar-crumb" style="padding-top:8px;">Adjuster workspace &nbsp;·&nbsp; '
-        f'<b style="color:#4F46E5;">{ui.safe(crumb)}</b></div>',
-        unsafe_allow_html=True,
-    )
-    quick_q = c_search.text_input(
-        "Quick search",
-        value=S.get("queue_search_query", ""),
-        placeholder="Search claim ID or insured...",
-        label_visibility="collapsed",
-        key="topbar_quick_search",
-    )
-    if quick_q != S.get("queue_search_query", ""):
-        S.queue_search_query = quick_q
-        if quick_q.strip() and S.page != "Claims queue":
-            S.page = "Claims queue"
-            st.rerun()
-    c_av.markdown(
-        f'<div style="text-align:right;padding-top:3px;"><span class="avatar-badge">{ui.safe(initials)}</span></div>',
-        unsafe_allow_html=True,
-    )
-    st.markdown('<hr style="margin:4px 0 14px;border:none;border-top:1px solid #EAECF0;">', unsafe_allow_html=True)
 
 
 # ---------------------------------------------------------------------------
@@ -406,8 +361,8 @@ def _render_workspace_topbar() -> None:
 def page_dashboard() -> None:
     st.markdown('<div class="page-title">Recovery overview</div>', unsafe_allow_html=True)
     st.caption(
-        "Metrics count each claim once using its latest run in SQLite. "
-        "Potential and approved recovery amounts are calculated demand estimates, not money actually recovered."
+        "Metrics reflect the latest completed or paused review for each claim. "
+        "Potential and approved amounts are demand estimates, not money already collected."
     )
 
     db = _get_db()
@@ -420,17 +375,17 @@ def page_dashboard() -> None:
             ui.banner(
                 "navy",
                 "No claims in the database yet",
-                "Load the 5 synthetic sample claims below to explore clear recovery, Knock-for-Knock blocking, "
+                "Load the 5 pre-built sample claims below to explore clear recovery, Knock-for-Knock blocking, "
                 "shared fault, missing-info pause, and conflicting evidence — or submit a new claim.",
             )
             c1, c2 = st.columns([1.2, 1])
             with c1:
-                if st.button("Load sample claims (Sample Data)", type="primary", width="stretch"):
-                    with st.spinner("Loading 5 synthetic sample claims..."):
+                if st.button("Load sample claims", type="primary", width="stretch"):
+                    with st.spinner("Loading 5 sample claims..."):
                         _load_all_sample_claims_to_db()
-                    st.success("Loaded 5 synthetic sample claims into SQLite.")
+                    st.success("Loaded 5 sample claims.")
                     st.rerun()
-                st.caption("Sample data only: loads synthetic cases CLM-DEMO-01 to CLM-DEMO-05.")
+                st.caption("Loads 5 pre-built sample motor claims for evaluation.")
             with c2:
                 if st.button("Create a new claim", width="stretch"):
                     S.page = "New claim"
@@ -439,10 +394,10 @@ def page_dashboard() -> None:
 
     ui.kpis_saas(
         [
-            ("📁", "ki-indigo", "Total claims", str(summary["claims_reviewed"]), f"{summary['awaiting_action']} awaiting action"),
-            ("₹", "ki-blue", "Potential recovery", money(summary["potential_recovery_amount"]), "Eligible claims awaiting review"),
-            ("✓", "ki-green", "Approved recovery", money(summary["approved_recovery_amount"]), "Adjuster-approved demands only"),
-            ("⚠", "ki-red", "Blocked by KFK", str(summary["blocked_by_kfk"]), "GI Council treaty short-circuits"),
+            ("cases", "ki-indigo", "Total claims", str(summary["claims_reviewed"]), f"{summary['awaiting_action']} awaiting action"),
+            ("rupee", "ki-blue", "Potential recovery", money(summary["potential_recovery_amount"]), "Eligible claims awaiting review"),
+            ("check", "ki-green", "Approved recovery", money(summary["approved_recovery_amount"]), "Adjuster-approved demands only"),
+            ("alert", "ki-red", "Blocked by KFK", str(summary["blocked_by_kfk"]), "GI Council treaty short-circuits"),
         ]
     )
 
@@ -455,7 +410,7 @@ def page_dashboard() -> None:
     with col_chart:
         with st.container(border=True):
             st.markdown('<div class="saas-card-title">Claims by outcome</div>', unsafe_allow_html=True)
-            st.markdown('<div class="saas-card-sub">Where every claim in SQLite currently stands</div>', unsafe_allow_html=True)
+            st.markdown('<div class="saas-card-sub">Current decision stage across recorded claims</div>', unsafe_allow_html=True)
             chart_df = pd.DataFrame(
                 [
                     {"Outcome": "YES (Eligible)", "Count": dc["yes"], "Color": "#059669"},
@@ -466,7 +421,7 @@ def page_dashboard() -> None:
             )
             bars = (
                 alt.Chart(chart_df)
-                .mark_bar(cornerRadiusTopLeft=6, cornerRadiusTopRight=6, width=42)
+                .mark_bar(cornerRadiusTopLeft=6, cornerRadiusTopRight=6, width=40)
                 .encode(
                     x=alt.X("Outcome:N", sort=None, title=None, axis=alt.Axis(labelAngle=0)),
                     y=alt.Y("Count:Q", title=None, axis=alt.Axis(tickMinStep=1, gridColor="#F1F5F9")),
@@ -475,19 +430,19 @@ def page_dashboard() -> None:
                 )
             )
             labels = bars.mark_text(dy=-8, fontWeight="bold", color="#111827").encode(text="Count:Q")
-            st.altair_chart((bars + labels).properties(height=210), width="stretch")
+            st.altair_chart((bars + labels).properties(height=175), width="stretch")
 
     with col_prog:
         with st.container(border=True):
             st.markdown('<div class="saas-card-title">Review completion</div>', unsafe_allow_html=True)
             st.markdown(
-                f'<div style="font-size:1.75rem;font-weight:700;color:#4F46E5;margin:4px 0 4px;">{completion_pct}%</div>',
+                f'<div style="font-size:1.65rem;font-weight:700;color:#4F46E5;margin:2px 0 4px;">{completion_pct}%</div>',
                 unsafe_allow_html=True,
             )
             st.progress(completion_pct / 100.0)
             st.caption(f"{completed_claims} of {total_claims} claims approved or closed ({summary['awaiting_action']} awaiting action)")
-            if st.button("Reload 5 sample claims (Sample Data)", type="primary", width="stretch"):
-                with st.spinner("Refreshing 5 synthetic sample claims..."):
+            if st.button("Reload 5 sample claims", type="primary", width="stretch"):
+                with st.spinner("Refreshing 5 sample claims..."):
                     _load_all_sample_claims_to_db()
                 st.rerun()
             b1, b2 = st.columns(2)
@@ -497,7 +452,6 @@ def page_dashboard() -> None:
             if b2.button("+ New claim", width="stretch"):
                 S.page = "New claim"
                 st.rerun()
-            st.caption("Sample button loads synthetic CLM-DEMO-01 to CLM-DEMO-05.")
 
     attn_claims = [c for c in claims if c["status"] in ("awaiting_human_info", "awaiting_review", "investigating")]
     col_attn, col_summary = st.columns([1.6, 1], gap="medium")
@@ -532,7 +486,7 @@ def page_dashboard() -> None:
     with col_summary:
         with st.container(border=True):
             st.markdown('<div class="saas-card-title">Outcome summary</div>', unsafe_allow_html=True)
-            st.markdown('<div class="saas-card-sub">Live counts across SQLite latest runs</div>', unsafe_allow_html=True)
+            st.markdown('<div class="saas-card-sub">Current counts across recorded claims</div>', unsafe_allow_html=True)
             rows_summary = [
                 ("Eligible (YES)", dc["yes"], "pill-green"),
                 ("Blocked / NO", dc["no"], "pill-red"),
@@ -612,7 +566,7 @@ def page_claims_queue() -> None:
             return query in haystack
 
         filtered = [c for c in claims if matches(c)]
-        st.caption(f"Showing {len(filtered)} of {len(claims)} distinct claims in SQLite")
+        st.caption(f"Showing {len(filtered)} of {len(claims)} claims")
 
         if not filtered:
             st.info("No claims match this filter.")
@@ -637,12 +591,12 @@ def page_claims_queue() -> None:
             dec_lbl, dec_tone = ui.DECISION_TONES.get(dec_key, ("PAUSED", "pill-slate"))
             st_lbl = ui.status_label(item["status"])
             st_tone = ui.STATUS_TONES.get(item["status"], ("", "pill-slate"))[1]
-            rule_txt = dec["rule_id"] if dec else "Missing info"
+            rule_txt = dec["rule_id"].replace("_", " ") if dec else "Missing info"
             amt = f"₹{float(dec['recoverable_amount']):,.2f}" if dec else "₹0.00"
 
-            c1, c2, c3, c4, c5, c6, c7 = st.columns([1.25, 1.55, 1.5, 0.85, 1.0, 1.05, 0.65])
+            c1, c2, c3, c4, c5, c6, c7 = st.columns([1.35, 1.25, 1.35, 0.95, 1.05, 1.35, 0.8])
             c1.markdown(
-                f"**{cid}**  \n<small style='color:#6B7280;'>{item['policy_number']}</small>",
+                f"**{cid}**  \n<small style='color:#6B7280;white-space:nowrap;'>{item['policy_number']}</small>",
                 unsafe_allow_html=True,
             )
             c2.markdown(
@@ -657,7 +611,7 @@ def page_claims_queue() -> None:
                 unsafe_allow_html=True,
             )
             c4.markdown(ui.pill_html(dec_lbl, dec_tone), unsafe_allow_html=True)
-            c5.markdown(f"**{amt}**", unsafe_allow_html=True)
+            c5.markdown(f"<b style='white-space:nowrap;'>{amt}</b>", unsafe_allow_html=True)
             c6.markdown(ui.pill_html(st_lbl, st_tone), unsafe_allow_html=True)
             if c7.button("Open", key=f"q_open_{cid}", type="primary" if item["status"] in ("awaiting_human_info", "awaiting_review") else "secondary", width="stretch"):
                 _open_claim(cid)
@@ -828,27 +782,24 @@ def page_import_claims() -> None:
             width="stretch",
         )
         c_info.markdown(
-            "- **Offline Demo Pack (5 built-in cases):** `data/import_samples/offline_demo_5_samples.xlsx` "
-            "+ PDFs in `data/import_samples/offline_demo_docs/` *(exact match required for Offline Demo Simulator)*.\n"
-            "- **Live Gemini Batch (10 synthetic rows: 7 valid + 3 invalid):** "
-            "`data/import_samples/live_10_claims_sample.xlsx` + PDFs in `data/import_samples/live_10_docs/` "
-            "*(requires Live Gemini API)*."
+            "- **Demo sample pack (5 cases):** Pre-built motor claim rows and supporting PDFs for offline workflow testing.\n"
+            "- **Validation test batch (10 rows):** Includes 7 valid claims with FIR PDFs and 3 intentionally invalid rows to preview error checking."
         )
         q1, q2 = st.columns(2)
         samples_root = Path(__file__).resolve().parent / "data" / "import_samples"
-        if q1.button("Load 5-case Offline Demo pack", width="stretch"):
+        if q1.button("Load 5-case sample pack", width="stretch"):
             xlsx_p = samples_root / "offline_demo_5_samples.xlsx"
             docs_p = samples_root / "offline_demo_docs"
             S["imp_rows"] = read_excel_or_csv(xlsx_p.read_bytes(), xlsx_p.name)
-            S["imp_source"] = "Offline Demo Pack (5 built-in cases)"
+            S["imp_source"] = "5-Case Demo Sample Pack"
             S["imp_docs"] = {p.name: p.read_bytes() for p in sorted(docs_p.iterdir()) if p.is_file()}
             S["imp_results"] = None
             st.rerun()
-        if q2.button("Load 10-row Live Gemini sample pack", width="stretch"):
+        if q2.button("Load 10-row validation sample pack", width="stretch"):
             xlsx_p = samples_root / "live_10_claims_sample.xlsx"
             docs_p = samples_root / "live_10_docs"
             S["imp_rows"] = read_excel_or_csv(xlsx_p.read_bytes(), xlsx_p.name)
-            S["imp_source"] = "Live Gemini Sample Pack (10 rows: 7 valid, 3 invalid)"
+            S["imp_source"] = "10-Row Validation Sample Pack (7 valid, 3 invalid)"
             S["imp_docs"] = {p.name: p.read_bytes() for p in sorted(docs_p.iterdir()) if p.is_file()}
             S["imp_results"] = None
             st.rerun()
@@ -974,17 +925,17 @@ def page_import_claims() -> None:
     b1, b2 = st.columns([1.4, 1])
     has_key = _has_api_key()
     mode_options = (
-        ["Offline Demo Simulator (5 built-in sample cases only)", "Live Gemini API (.env)"]
+        ["Demo Simulator (5 built-in sample cases)", "Live AI Analysis"]
         if has_key
-        else ["Offline Demo Simulator (5 built-in sample cases only)"]
+        else ["Demo Simulator (5 built-in sample cases)"]
     )
-    default_idx = 0 if "Offline Demo Pack" in (S.get("imp_source") or "") or not has_key else 1
+    default_idx = 0 if "Demo Sample Pack" in (S.get("imp_source") or "") or not has_key else 1
     chosen_mode = b1.radio("Processing engine", mode_options, index=default_idx, key="imp_mode_radio")
-    sim_mode = chosen_mode.startswith("Offline")
+    sim_mode = chosen_mode.startswith("Demo Simulator")
     if sim_mode:
-        b1.caption("Simulator accepts ONLY exact matches to the 5 built-in CLM-DEMO-01..05 sample cases.")
+        b1.caption("Demo simulator processes exact matches to the 5 pre-built sample cases.")
     else:
-        b1.caption("Uses Gemini API; stops automatically if quota/rate limits are hit.")
+        b1.caption("Runs live AI analysis and stops cleanly if rate limits are reached.")
 
     max_batch = b2.number_input(
         "Max claims to process in this batch",
@@ -1621,9 +1572,8 @@ def _render_workbench(cid: str, entry: dict[str, Any]) -> None:
 
 
 # ---------------------------------------------------------------------------
-# Workspace Top Bar & Page Router
+# Page Router
 # ---------------------------------------------------------------------------
-_render_workspace_topbar()
 if S.page == "Dashboard":
     page_dashboard()
 elif S.page == "Claims queue":

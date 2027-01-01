@@ -8,15 +8,14 @@ import streamlit as st
 
 CSS = """<style>
 .stApp{background:#F8F9FC}
-.block-container{padding-top:1.35rem;padding-bottom:2.5rem;max-width:1360px}
-[data-testid="stSidebarHeader"]{height:1.2rem}
+.block-container{padding-top:1.35rem;padding-bottom:2rem;max-width:1360px}
+[data-testid="stSidebarHeader"]{height:1.1rem}
 [data-testid="stSidebar"]{background:#FFFFFF;border-right:1px solid #EAECF0}
-[data-testid="stSidebar"] div[role="radiogroup"]{gap:4px}
-[data-testid="stSidebar"] div[role="radiogroup"] label{padding:7px 12px;border-radius:8px;margin:0;transition:background .15s ease}
-[data-testid="stSidebar"] div[role="radiogroup"] label:hover{background:#F3F4F6}
-[data-testid="stSidebar"] div[role="radiogroup"] label:has(input:checked){background:#EEF2FF;color:#4338CA;font-weight:600}
-[data-testid="stSidebar"] div[role="radiogroup"] label > div:first-child{display:none}
-.sb-brand{padding:2px 4px 10px}
+[data-testid="stSidebar"] [class*="st-key-sb_nav_"] button{justify-content:flex-start !important;text-align:left !important;border:none !important;border-radius:8px !important;padding:7px 12px !important;font-size:.92rem !important;box-shadow:none !important}
+[data-testid="stSidebar"] [class*="st-key-sb_nav_"] button[kind="secondary"]{background:transparent !important;color:#4B5563 !important;font-weight:500 !important}
+[data-testid="stSidebar"] [class*="st-key-sb_nav_"] button[kind="secondary"]:hover{background:#F3F4F6 !important;color:#111827 !important}
+[data-testid="stSidebar"] [class*="st-key-sb_nav_"] button[kind="primary"]{background:#EEF2FF !important;color:#4F46E5 !important;font-weight:600 !important}
+.sb-brand{padding:2px 4px 12px}
 .sb-brand-title{font-size:1.15rem;font-weight:800;color:#111827;letter-spacing:-.01em;line-height:1.2}
 .sb-brand-sub{font-size:.78rem;color:#6B7280;margin-top:2px}
 .topbar-wrap{display:flex;align-items:center;justify-content:space-between;padding:4px 0 12px;border-bottom:1px solid #EAECF0;margin-bottom:16px}
@@ -43,7 +42,7 @@ CSS = """<style>
 .hdr{background:#FFFFFF;color:#111827;border:1px solid #E5E7EB;border-radius:12px;padding:14px 18px;display:flex;flex-wrap:wrap;gap:12px 26px;align-items:center;margin-bottom:14px;box-shadow:0 1px 2px rgba(16,24,40,.04)}
 .hdr small{display:block;color:#6B7280;font-size:.72rem;text-transform:uppercase;letter-spacing:.03em}
 .hdr b{font-size:.94rem;color:#111827}
-.pill{padding:3px 11px;border-radius:99px;font-weight:600;font-size:.75rem;display:inline-block;line-height:1.4}
+.pill{padding:3px 9px;border-radius:99px;font-weight:600;font-size:.73rem;display:inline-block;line-height:1.35;white-space:nowrap !important;word-break:normal !important}
 .hdr .pill{margin-left:auto}
 .pill-navy,.pill-indigo{background:#EEF2FF;color:#4338CA}
 .pill-green{background:#ECFDF5;color:#047857}
@@ -59,7 +58,7 @@ CSS = """<style>
 .attn-row{border:1px solid #EAECF0;border-radius:10px;padding:11px 14px;background:#FFFFFF;margin-bottom:8px}
 .attn-title{font-weight:700;font-size:.9rem;color:#111827}
 .attn-meta{font-size:.78rem;color:#6B7280;margin-top:3px}
-.tbl-hdr{display:grid;grid-template-columns:1.25fr 1.55fr 1.5fr .85fr 1fr 1.05fr .65fr;gap:10px;padding:8px 12px;background:#F9FAFB;border:1px solid #EAECF0;border-radius:8px;font-size:.75rem;font-weight:600;color:#6B7280;text-transform:uppercase;letter-spacing:.03em;margin-bottom:6px}
+.tbl-hdr{display:grid;grid-template-columns:1.35fr 1.25fr 1.35fr .95fr 1.05fr 1.35fr .8fr;gap:10px;padding:8px 12px;background:#F9FAFB;border:1px solid #EAECF0;border-radius:8px;font-size:.75rem;font-weight:600;color:#6B7280;text-transform:uppercase;letter-spacing:.03em;margin-bottom:6px}
 .kv-box{background:#FFFFFF;border:1px solid #E5E7EB;border-radius:12px;padding:14px 18px;box-shadow:0 1px 2px rgba(16,24,40,.04)}
 .kv-row{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid #F3F4F6;font-size:.86rem}
 .kv-row:last-child{border-bottom:none}
@@ -156,15 +155,24 @@ def kpis(items: list[tuple[str, str, str] | tuple[str, str]]) -> None:
     html('<div class="kpis">' + "".join(cards_html) + "</div>")
 
 
+SVG_ICONS: dict[str, str] = {
+    "cases": '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>',
+    "rupee": '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>',
+    "check": '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>',
+    "alert": '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>',
+}
+
+
 def kpis_saas(items: list[tuple[str, str, str, str, str]]) -> None:
-    """Render 4/5 SaaS KPI cards with (icon, tone, label, value, subtext)."""
+    """Render SaaS KPI cards with crisp monochrome SVG icons: (icon_key, tone, label, value, subtext)."""
     cards_html = []
-    for icon, tone, label, val, sub in items:
+    for icon_key, tone, label, val, sub in items:
+        svg = SVG_ICONS.get(icon_key, safe(icon_key))
         sub_html = f'<div class="sub">{safe(sub)}</div>' if sub else ""
         cards_html.append(
             '<div class="kpi">'
             '<div class="kpi-top">'
-            f'<span class="kpi-icon {tone}">{safe(icon)}</span>'
+            f'<span class="kpi-icon {tone}">{svg}</span>'
             f'<small>{safe(label)}</small>'
             "</div>"
             f'<div class="val">{safe(val)}</div>'

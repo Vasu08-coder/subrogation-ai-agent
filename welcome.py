@@ -139,7 +139,6 @@ def _render_landing_home() -> None:
 
     st.markdown('<div style="margin-top:18px;"></div>', unsafe_allow_html=True)
     workflow_cards()
-    st.caption("Internship project submission for ValueMomentum. Not a ValueMomentum product.")
 
 
 def _render_auth_page(mode: str) -> None:
@@ -199,7 +198,6 @@ def _render_auth_page(mode: str) -> None:
                             st.session_state.auth_view = "landing"
                             st.rerun()
                         st.error(msg)
-        st.caption("Internship project submission for ValueMomentum. Not a ValueMomentum product.")
 
 
 def sign_in_page() -> None:
@@ -238,21 +236,20 @@ def render_how_it_works_page() -> None:
     with c1:
         st.markdown("#### Guardrails built into code")
         st.markdown(
-            "- **Local PII masking:** `PIIMasker` replaces names, registration plates, phone numbers, driving licences, "
-            "emails, and addresses with placeholder tokens before any LLM call.\n"
+            "- **Local PII masking:** Replaces customer names, registration plates, phone numbers, driving licences, "
+            "emails, and addresses with placeholder tokens before any AI call.\n"
             "- **GI Council Knock-for-Knock pre-check:** Short-circuits recovery when both insurers are signatories on "
             "comprehensive policies.\n"
             "- **Verbatim quote & Opponent check:** Every cited quote is verified word-for-word, and an Opponent check "
             "argues the other party's side after any preliminary YES finding.\n"
-            "- **Zero LLM math:** All rupee calculations and worth-pursuing advice run strictly in Python (`tools/calculator.py`)."
+            "- **Zero LLM math:** All rupee calculations and worth-pursuing advice run strictly in deterministic Python."
         )
     with c2:
         st.markdown("#### Scope & data notes")
         st.markdown(
-            "- **Synthetic data:** Built and tested on invented Indian motor claim files and text-based PDFs.\n"
-            "- **Simplified rule book:** Rules in `rules/liability_rules.yaml` are inspired by the Motor Vehicles Act, 1988, "
+            "- **Synthetic data:** Built and tested on synthetic Indian motor claim files and text-based PDFs.\n"
+            "- **Simplified rule book:** Liability rules are inspired by the Motor Vehicles Act, 1988, "
             "Driving Regulations, 2017, and GI Council principles — **not legal advice**.\n"
-            "- **Persistent workbench:** Claims saved in SQLite can be reopened, reviewed, approved, sent, or rejected "
-            "even after an app restart.\n"
-            "- **Submission notice:** Internship project submission for ValueMomentum. Not a ValueMomentum product."
+            "- **Persistent workbench:** Reviewed claims are saved locally and can be reopened, approved, sent, or rejected "
+            "across sessions."
         )
