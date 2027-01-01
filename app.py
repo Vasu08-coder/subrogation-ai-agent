@@ -40,11 +40,27 @@ from tools.masking import PIIMasker
 from tools.pdf_reader import PageText
 
 load_dotenv()
-st.set_page_config(page_title="Subrogation Recovery Agent", page_icon="🛡️", layout="wide")
+st.set_page_config(page_title="KnockCheck AI — Subrogation Recovery", page_icon="🛡️", layout="wide")
 ui.html(ui.CSS)
 
 S = st.session_state
 PAGES = ["Dashboard", "Claims queue", "New claim", "Import claims", "Claim workbench", "How it works"]
+PAGE_LABELS = {
+    "Dashboard": "📊  Dashboard",
+    "Claims queue": "📁  Claims queue",
+    "New claim": "➕  New claim",
+    "Import claims": "📥  Import claims",
+    "Claim workbench": "🛡️  Claim workbench",
+    "How it works": "📘  How it works",
+}
+PAGE_CRUMBS = {
+    "Dashboard": "Overview",
+    "Claims queue": "All claims",
+    "New claim": "New claim intake",
+    "Import claims": "Bulk import",
+    "Claim workbench": "Claim detail",
+    "How it works": "How it works",
+}
 COVERS = ["comprehensive", "third_party_only", "unknown"]
 COVER_NAMES = {
     "comprehensive": "Comprehensive",
@@ -312,9 +328,20 @@ def _render_steps_panel(steps: list[dict[str, str]], title: str = "Recorded agen
 # Left Sidebar Navigation
 # ---------------------------------------------------------------------------
 with st.sidebar:
-    st.markdown("### Subrogation Recovery")
+    ui.html(
+        '<div class="sb-brand">'
+        '<div class="sb-brand-title">KnockCheck AI</div>'
+        '<div class="sb-brand-sub">Adjuster workspace</div>'
+        "</div>"
+    )
     nav_idx = PAGES.index(S.page) if S.page in PAGES else 0
-    chosen_page = st.radio("Navigation", PAGES, index=nav_idx, label_visibility="collapsed")
+    chosen_page = st.radio(
+        "Navigation",
+        PAGES,
+        index=nav_idx,
+        format_func=lambda p: PAGE_LABELS.get(p, p),
+        label_visibility="collapsed",
+    )
     if chosen_page != S.page:
         S.page = chosen_page
         st.rerun()
@@ -345,11 +372,39 @@ with st.sidebar:
     st.caption("Internship project submission for ValueMomentum. Not a ValueMomentum product.")
 
 
+def _render_workspace_topbar() -> None:
+    crumb = PAGE_CRUMBS.get(S.page, S.page)
+    initials = ui.user_initials(S.user)
+    c_crumb, c_search, c_av = st.columns([2.8, 1.5, 0.28])
+    c_crumb.markdown(
+        f'<div class="topbar-crumb" style="padding-top:8px;">Adjuster workspace &nbsp;·&nbsp; '
+        f'<b style="color:#4F46E5;">{ui.safe(crumb)}</b></div>',
+        unsafe_allow_html=True,
+    )
+    quick_q = c_search.text_input(
+        "Quick search",
+        value=S.get("queue_search_query", ""),
+        placeholder="Search claim ID or insured...",
+        label_visibility="collapsed",
+        key="topbar_quick_search",
+    )
+    if quick_q != S.get("queue_search_query", ""):
+        S.queue_search_query = quick_q
+        if quick_q.strip() and S.page != "Claims queue":
+            S.page = "Claims queue"
+            st.rerun()
+    c_av.markdown(
+        f'<div style="text-align:right;padding-top:3px;"><span class="avatar-badge">{ui.safe(initials)}</span></div>',
+        unsafe_allow_html=True,
+    )
+    st.markdown('<hr style="margin:4px 0 14px;border:none;border-top:1px solid #EAECF0;">', unsafe_allow_html=True)
+
+
 # ---------------------------------------------------------------------------
 # Page 1: Dashboard
 # ---------------------------------------------------------------------------
 def page_dashboard() -> None:
-    st.subheader("Recovery Dashboard")
+    st.markdown('<div class="page-title">Recovery overview</div>', unsafe_allow_html=True)
     st.caption(
         "Metrics count each claim once using its latest run in SQLite. "
         "Potential and approved recovery amounts are calculated demand estimates, not money actually recovered."
@@ -361,176 +416,253 @@ def page_dashboard() -> None:
     money = lambda x: f"₹{x:,.2f}"
 
     if summary["claims_reviewed"] == 0:
-        ui.banner(
-            "navy",
-            "No claims in the database yet",
-            "Create a new claim or load the 5 synthetic sample claims below to explore clear recovery, "
-            "Knock-for-Knock blocking, shared fault, missing-info pause, and conflicting evidence.",
-        )
-        c1, c2 = st.columns([1.2, 1])
-        with c1:
-            if st.button("Load sample claims (Sample Data)", type="primary", width="stretch"):
-                with st.spinner("Loading 5 synthetic sample claims..."):
-                    _load_all_sample_claims_to_db()
-                st.success("Loaded 5 synthetic sample claims into SQLite.")
-                st.rerun()
-            st.caption("Sample data only: loads synthetic cases CLM-DEMO-01 to CLM-DEMO-05.")
-        with c2:
-            if st.button("Create a new claim", width="stretch"):
-                S.page = "New claim"
-                st.rerun()
+        with st.container(border=True):
+            ui.banner(
+                "navy",
+                "No claims in the database yet",
+                "Load the 5 synthetic sample claims below to explore clear recovery, Knock-for-Knock blocking, "
+                "shared fault, missing-info pause, and conflicting evidence — or submit a new claim.",
+            )
+            c1, c2 = st.columns([1.2, 1])
+            with c1:
+                if st.button("Load sample claims (Sample Data)", type="primary", width="stretch"):
+                    with st.spinner("Loading 5 synthetic sample claims..."):
+                        _load_all_sample_claims_to_db()
+                    st.success("Loaded 5 synthetic sample claims into SQLite.")
+                    st.rerun()
+                st.caption("Sample data only: loads synthetic cases CLM-DEMO-01 to CLM-DEMO-05.")
+            with c2:
+                if st.button("Create a new claim", width="stretch"):
+                    S.page = "New claim"
+                    st.rerun()
         return
 
-    ui.kpis(
+    ui.kpis_saas(
         [
-            ("Claims reviewed", str(summary["claims_reviewed"]), "Distinct claims in DB (latest run)"),
-            ("Awaiting action", str(summary["awaiting_action"]), "Awaiting review or human input"),
-            ("Potential recovery found", money(summary["potential_recovery_amount"]), "Eligible claims awaiting review"),
-            ("Approved recovery amount", money(summary["approved_recovery_amount"]), "Adjuster-approved demands only"),
-            ("Blocked by Knock-for-Knock", str(summary["blocked_by_kfk"]), "GI Council treaty short-circuits"),
+            ("📁", "ki-indigo", "Total claims", str(summary["claims_reviewed"]), f"{summary['awaiting_action']} awaiting action"),
+            ("₹", "ki-blue", "Potential recovery", money(summary["potential_recovery_amount"]), "Eligible claims awaiting review"),
+            ("✓", "ki-green", "Approved recovery", money(summary["approved_recovery_amount"]), "Adjuster-approved demands only"),
+            ("⚠", "ki-red", "Blocked by KFK", str(summary["blocked_by_kfk"]), "GI Council treaty short-circuits"),
         ]
     )
 
-    col_chart, col_actions = st.columns([1.4, 1])
+    dc = summary["decision_counts"]
+    total_claims = summary["claims_reviewed"]
+    completed_claims = sum(1 for c in claims if c["status"] in ("approved", "rejected"))
+    completion_pct = int(round((completed_claims / total_claims) * 100)) if total_claims else 0
+
+    col_chart, col_prog = st.columns([1.6, 1], gap="medium")
     with col_chart:
-        st.markdown("#### Latest decision breakdown")
-        dc = summary["decision_counts"]
-        chart_df = pd.DataFrame(
-            [
-                {"Outcome": "YES (Eligible)", "Count": dc["yes"], "Color": "#047857"},
-                {"Outcome": "NO / KFK Blocked", "Count": dc["no"], "Color": "#B91C1C"},
-                {"Outcome": "UNCLEAR (Review)", "Count": dc["unclear"], "Color": "#B45309"},
-                {"Outcome": "Paused (Info)", "Count": dc["awaiting_human_info"], "Color": "#0F2942"},
-            ]
-        )
-        chart = (
-            alt.Chart(chart_df)
-            .mark_bar(cornerRadiusTopRight=4, cornerRadiusBottomRight=4)
-            .encode(
-                x=alt.X("Count:Q", axis=alt.Axis(tickMinStep=1)),
-                y=alt.Y("Outcome:N", sort=None, title=None, axis=alt.Axis(labelLimit=180)),
-                color=alt.Color("Color:N", scale=None, legend=None),
-                tooltip=["Outcome", "Count"],
+        with st.container(border=True):
+            st.markdown('<div class="saas-card-title">Claims by outcome</div>', unsafe_allow_html=True)
+            st.markdown('<div class="saas-card-sub">Where every claim in SQLite currently stands</div>', unsafe_allow_html=True)
+            chart_df = pd.DataFrame(
+                [
+                    {"Outcome": "YES (Eligible)", "Count": dc["yes"], "Color": "#059669"},
+                    {"Outcome": "NO / KFK", "Count": dc["no"], "Color": "#DC2626"},
+                    {"Outcome": "UNCLEAR", "Count": dc["unclear"], "Color": "#D97706"},
+                    {"Outcome": "Paused (Info)", "Count": dc["awaiting_human_info"], "Color": "#5B4EF5"},
+                ]
             )
-            .properties(height=220)
-        )
-        st.altair_chart(chart, width="stretch")
+            bars = (
+                alt.Chart(chart_df)
+                .mark_bar(cornerRadiusTopLeft=6, cornerRadiusTopRight=6, width=42)
+                .encode(
+                    x=alt.X("Outcome:N", sort=None, title=None, axis=alt.Axis(labelAngle=0)),
+                    y=alt.Y("Count:Q", title=None, axis=alt.Axis(tickMinStep=1, gridColor="#F1F5F9")),
+                    color=alt.Color("Color:N", scale=None, legend=None),
+                    tooltip=["Outcome", "Count"],
+                )
+            )
+            labels = bars.mark_text(dy=-8, fontWeight="bold", color="#111827").encode(text="Count:Q")
+            st.altair_chart((bars + labels).properties(height=210), width="stretch")
 
-    with col_actions:
-        st.markdown("#### Quick actions")
-        if st.button("Open claims queue", type="primary", width="stretch"):
-            S.page = "Claims queue"
-            st.rerun()
-        if st.button("New claim intake", width="stretch"):
-            S.page = "New claim"
-            st.rerun()
-        if st.button("Reload 5 sample claims (Sample Data)", width="stretch"):
-            with st.spinner("Refreshing 5 synthetic sample claims..."):
-                _load_all_sample_claims_to_db()
-            st.rerun()
-        st.caption("Loads synthetic sample claims CLM-DEMO-01 to CLM-DEMO-05.")
+    with col_prog:
+        with st.container(border=True):
+            st.markdown('<div class="saas-card-title">Review completion</div>', unsafe_allow_html=True)
+            st.markdown(
+                f'<div style="font-size:1.75rem;font-weight:700;color:#4F46E5;margin:4px 0 4px;">{completion_pct}%</div>',
+                unsafe_allow_html=True,
+            )
+            st.progress(completion_pct / 100.0)
+            st.caption(f"{completed_claims} of {total_claims} claims approved or closed ({summary['awaiting_action']} awaiting action)")
+            if st.button("Reload 5 sample claims (Sample Data)", type="primary", width="stretch"):
+                with st.spinner("Refreshing 5 synthetic sample claims..."):
+                    _load_all_sample_claims_to_db()
+                st.rerun()
+            b1, b2 = st.columns(2)
+            if b1.button("Open queue", width="stretch"):
+                S.page = "Claims queue"
+                st.rerun()
+            if b2.button("+ New claim", width="stretch"):
+                S.page = "New claim"
+                st.rerun()
+            st.caption("Sample button loads synthetic CLM-DEMO-01 to CLM-DEMO-05.")
 
-    st.markdown("#### Recent claims (latest run)")
-    for item in claims[:6]:
-        dec = item["latest_decision"]
-        dec_label = dec["decision"].upper() if dec else "PAUSED"
-        rule_label = dec["rule_id"] if dec else "Awaiting adjuster input"
-        amt = money(float(dec["recoverable_amount"])) if dec else "₹0.00"
-        c_left, c_mid, c_btn = st.columns([2.2, 2.2, 0.9])
-        c_left.markdown(
-            f"**{item['claim_id']}** · {item['payload'].get('insured_name', '')}  \n"
-            f"<small style='color:#64748B;'>Policy {item['policy_number']} · Loss {item['loss_date']}</small>",
-            unsafe_allow_html=True,
-        )
-        c_mid.markdown(
-            f"**{ui.status_label(item['status'])}** · Decision: `{dec_label}`  \n"
-            f"<small style='color:#64748B;'>{rule_label} · {amt}</small>",
-            unsafe_allow_html=True,
-        )
-        if c_btn.button("Open", key=f"dash_open_{item['claim_id']}", width="stretch"):
-            _open_claim(item["claim_id"])
-            st.rerun()
-        st.divider()
+    attn_claims = [c for c in claims if c["status"] in ("awaiting_human_info", "awaiting_review", "investigating")]
+    col_attn, col_summary = st.columns([1.6, 1], gap="medium")
+    with col_attn:
+        with st.container(border=True):
+            st.markdown(f'<div class="saas-card-title">Needs attention ({len(attn_claims)})</div>', unsafe_allow_html=True)
+            st.markdown('<div class="saas-card-sub">Claims awaiting human review or missing information</div>', unsafe_allow_html=True)
+            if not attn_claims:
+                st.success("All recorded claims have been reviewed.")
+            for item in attn_claims[:5]:
+                dec = item["latest_decision"]
+                dec_key = dec["decision"].lower() if dec else "paused"
+                dec_lbl, dec_tone = ui.DECISION_TONES.get(dec_key, ("PAUSED", "pill-slate"))
+                st_lbl = ui.status_label(item["status"])
+                st_tone = ui.STATUS_TONES.get(item["status"], ("", "pill-slate"))[1]
+                rule_label = dec["rule_id"] if dec else "Awaiting adjuster input"
+                amt = money(float(dec["recoverable_amount"])) if dec else "₹0.00"
+                c_info, c_btn = st.columns([4.2, 1.0])
+                c_info.markdown(
+                    f'<div style="padding:2px 0;">'
+                    f'<b>{ui.safe(item["claim_id"])}</b> &nbsp;{ui.safe(item["payload"].get("insured_name", ""))} '
+                    f'&nbsp;{ui.pill_html(st_lbl, st_tone)} {ui.pill_html(dec_lbl, dec_tone)}<br>'
+                    f'<small style="color:#6B7280;">{ui.safe(rule_label)} · Policy {ui.safe(item["policy_number"])} · {ui.safe(amt)}</small>'
+                    f"</div>",
+                    unsafe_allow_html=True,
+                )
+                if c_btn.button("Open", key=f"dash_open_{item['claim_id']}", width="stretch"):
+                    _open_claim(item["claim_id"])
+                    st.rerun()
+                st.markdown('<hr style="margin:6px 0;border:none;border-top:1px solid #F3F4F6;">', unsafe_allow_html=True)
+
+    with col_summary:
+        with st.container(border=True):
+            st.markdown('<div class="saas-card-title">Outcome summary</div>', unsafe_allow_html=True)
+            st.markdown('<div class="saas-card-sub">Live counts across SQLite latest runs</div>', unsafe_allow_html=True)
+            rows_summary = [
+                ("Eligible (YES)", dc["yes"], "pill-green"),
+                ("Blocked / NO", dc["no"], "pill-red"),
+                ("Unclear (Escalated)", dc["unclear"], "pill-amber"),
+                ("Paused (Missing Info)", dc["awaiting_human_info"], "pill-indigo"),
+                ("Approved / Closed", completed_claims, "pill-slate"),
+            ]
+            for label, cnt, tone in rows_summary:
+                ui.html(
+                    f'<div class="kv-row">'
+                    f'<span class="kv-k">{ui.safe(label)}</span>'
+                    f'<span>{ui.pill_html(f"{cnt} claim(s)", tone)}</span>'
+                    f"</div>"
+                )
 
 
 # ---------------------------------------------------------------------------
 # Page 2: Claims Queue
 # ---------------------------------------------------------------------------
 def page_claims_queue() -> None:
-    st.subheader("Claims queue")
-    st.caption("Claims are grouped by their latest status in SQLite. Click any claim to open it in the workbench.")
+    hdr_l, hdr_r1, hdr_r2 = st.columns([2.6, 1.0, 1.0])
+    hdr_l.markdown('<div class="page-title">Recovery claims</div>', unsafe_allow_html=True)
+    if hdr_r1.button("Upload / Import file", width="stretch"):
+        S.page = "Import claims"
+        st.rerun()
+    if hdr_r2.button("+ New claim", type="primary", width="stretch"):
+        S.page = "New claim"
+        st.rerun()
 
     db = _get_db()
     claims = db.list_claims_with_latest_decision()
     if not claims:
-        st.info("No claims recorded yet. Load sample claims from the Dashboard or submit one under New claim.")
+        with st.container(border=True):
+            st.info("No claims recorded yet. Load sample claims from the Dashboard or submit one under New claim.")
         return
 
-    query = st.text_input(
-        "Search claims",
-        placeholder="Filter by Claim ID, Policy number, Insured name, or Rule ID...",
-    ).strip().lower()
+    with st.container(border=True):
+        f1, f2, f3 = st.columns([2.2, 1.1, 1.0])
+        query = f1.text_input(
+            "Search claims",
+            value=S.get("queue_search_query", ""),
+            placeholder="Search by Claim ID, Policy number, Insured, or Rule ID...",
+            label_visibility="collapsed",
+        ).strip().lower()
+        S.queue_search_query = query
+        status_filter = f2.selectbox(
+            "Status filter",
+            ["All statuses", "Requires action", "Completed"],
+            label_visibility="collapsed",
+        )
+        decision_filter = f3.selectbox(
+            "Decision filter",
+            ["All decisions", "YES", "NO", "UNCLEAR", "PAUSED"],
+            label_visibility="collapsed",
+        )
 
-    def matches(item: dict[str, Any]) -> bool:
-        if not query:
-            return True
-        dec = item["latest_decision"] or {}
-        haystack = " ".join(
-            [
-                item["claim_id"],
-                item["policy_number"],
-                str(item["payload"].get("insured_name", "")),
-                str(dec.get("rule_id", "")),
-                str(item["status"]),
-            ]
-        ).lower()
-        return query in haystack
+        def matches(item: dict[str, Any]) -> bool:
+            dec = item["latest_decision"] or {}
+            dec_lbl = dec.get("decision", "paused").upper() if item["latest_decision"] else "PAUSED"
+            if status_filter == "Requires action" and item["status"] not in ("awaiting_human_info", "awaiting_review", "investigating"):
+                return False
+            if status_filter == "Completed" and item["status"] not in ("approved", "rejected"):
+                return False
+            if decision_filter != "All decisions" and dec_lbl != decision_filter:
+                return False
+            if not query:
+                return True
+            haystack = " ".join(
+                [
+                    item["claim_id"],
+                    item["policy_number"],
+                    str(item["payload"].get("insured_name", "")),
+                    str(dec.get("rule_id", "")),
+                    str(item["status"]),
+                ]
+            ).lower()
+            return query in haystack
 
-    filtered = [c for c in claims if matches(c)]
-    requires_action = [c for c in filtered if c["status"] in ("awaiting_human_info", "awaiting_review", "investigating")]
-    completed = [c for c in filtered if c["status"] in ("approved", "rejected")]
+        filtered = [c for c in claims if matches(c)]
+        st.caption(f"Showing {len(filtered)} of {len(claims)} distinct claims in SQLite")
 
-    tab_req, tab_done = st.tabs(
-        [f"Requires action ({len(requires_action)})", f"Completed ({len(completed)})"]
-    )
-
-    def render_list(rows: list[dict[str, Any]], tab_tag: str) -> None:
-        if not rows:
+        if not filtered:
             st.info("No claims match this filter.")
             return
-        for item in rows:
+
+        ui.html(
+            '<div class="tbl-hdr">'
+            "<span>Claim</span>"
+            "<span>Insured &amp; Vehicles</span>"
+            "<span>Rule / Reason</span>"
+            "<span>Decision</span>"
+            "<span>Recoverable</span>"
+            "<span>Status</span>"
+            "<span>Action</span>"
+            "</div>"
+        )
+
+        for item in filtered:
             cid = item["claim_id"]
             dec = item["latest_decision"]
-            dec_txt = dec["decision"].upper() if dec else "PAUSED"
+            dec_key = dec["decision"].lower() if dec else "paused"
+            dec_lbl, dec_tone = ui.DECISION_TONES.get(dec_key, ("PAUSED", "pill-slate"))
+            st_lbl = ui.status_label(item["status"])
+            st_tone = ui.STATUS_TONES.get(item["status"], ("", "pill-slate"))[1]
             rule_txt = dec["rule_id"] if dec else "Missing info"
             amt = f"₹{float(dec['recoverable_amount']):,.2f}" if dec else "₹0.00"
 
-            col1, col2, col3, col4 = st.columns([2.0, 2.3, 1.35, 0.95])
-            col1.markdown(
-                f"**{cid}** — {item['payload'].get('insured_name', '')}  \n"
-                f"<small style='color:#64748B;'>{item['payload'].get('insured_vehicle', '')} vs "
-                f"{item['payload'].get('other_vehicle') or 'None'} · Loss {item['loss_date']}</small>",
+            c1, c2, c3, c4, c5, c6, c7 = st.columns([1.25, 1.55, 1.5, 0.85, 1.0, 1.05, 0.65])
+            c1.markdown(
+                f"**{cid}**  \n<small style='color:#6B7280;'>{item['policy_number']}</small>",
                 unsafe_allow_html=True,
             )
-            col2.markdown(
-                f"**{ui.status_label(item['status'])}** · Decision: `{dec_txt}`  \n"
-                f"<small style='color:#64748B;font-size:.76rem;'>{rule_txt}</small>",
+            c2.markdown(
+                f"{item['payload'].get('insured_name', '')}  \n"
+                f"<small style='color:#6B7280;'>{item['payload'].get('insured_vehicle', '')} vs "
+                f"{item['payload'].get('other_vehicle') or 'None'}</small>",
                 unsafe_allow_html=True,
             )
-            col3.markdown(
-                f"**{amt}**  \n"
-                f"<small style='color:#64748B;'>Updated {item['updated_at'][:10]}</small>",
+            c3.markdown(
+                f"<span style='font-size:.82rem;color:#374151;'>{ui.safe(rule_txt)}</span>  \n"
+                f"<small style='color:#6B7280;'>Loss {item['loss_date']}</small>",
                 unsafe_allow_html=True,
             )
-            if col4.button("Open claim", key=f"q_{tab_tag}_{cid}", type="primary" if tab_tag == "req" else "secondary", width="stretch"):
+            c4.markdown(ui.pill_html(dec_lbl, dec_tone), unsafe_allow_html=True)
+            c5.markdown(f"**{amt}**", unsafe_allow_html=True)
+            c6.markdown(ui.pill_html(st_lbl, st_tone), unsafe_allow_html=True)
+            if c7.button("Open", key=f"q_open_{cid}", type="primary" if item["status"] in ("awaiting_human_info", "awaiting_review") else "secondary", width="stretch"):
                 _open_claim(cid)
                 st.rerun()
-            st.divider()
-
-    with tab_req:
-        render_list(requires_action, "req")
-    with tab_done:
-        render_list(completed, "done")
+            st.markdown('<hr style="margin:6px 0;border:none;border-top:1px solid #F3F4F6;">', unsafe_allow_html=True)
 
 
 # ---------------------------------------------------------------------------
@@ -1026,26 +1158,86 @@ def _render_workbench(cid: str, entry: dict[str, Any]) -> None:
     adverse_insurer_label = claim_dict.get("other_insurer") or (
         "Supplied in follow-up" if has_followup else "Unknown"
     )
-    ui.header(
-        {
-            "Claim ID": claim_dict["claim_id"],
-            "Policy": claim_dict["policy_number"],
-            "Loss date": claim_dict["loss_date"],
-            "Insurer": claim_dict["insured_insurer"],
-            "Adverse insurer": adverse_insurer_label,
-        },
-        status,
+    if st.button("← Back to claims queue", key=f"back_q_{cid}"):
+        S.page = "Claims queue"
+        st.rerun()
+
+    st_lbl = ui.status_label(status)
+    st_tone = ui.STATUS_TONES.get(status, ("", "pill-indigo"))[1]
+    ui.html(
+        f'<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:2px 0 10px;">'
+        f'<span style="font-size:1.35rem;font-weight:700;color:#111827;">{ui.safe(claim_dict["claim_id"])}</span>'
+        f'<span style="font-size:.95rem;color:#6B7280;">{ui.safe(claim_dict["insured_name"])} · Policy {ui.safe(claim_dict["policy_number"])}</span>'
+        f'{ui.pill_html(st_lbl, st_tone)}'
+        f"</div>"
     )
 
     for problem in out.unreadable_files:
         st.warning(f"Could not read {problem}. Upload a text-based PDF or TXT file.")
 
-    main_col, side_col = st.columns([2.15, 1])
+    money = lambda x: f"₹{x:,.2f}"
+    kfk_txt = (
+        "Blocked (Both GI Council signatories)"
+        if result is not None and result.knock_for_knock_blocked
+        else "Eligible / Not blocked"
+    )
 
-    with side_col:
-        _render_steps_panel(out.trace, title="Recorded agent steps")
+    def _render_kv_summary() -> None:
+        opp_html = ""
+        if result is not None:
+            if not result.opponent_check_enabled:
+                opp_html = '<div class="kv-info">Opponent check was turned off for this run.</div>'
+            elif result.opponent_check_failed:
+                opp_html = (
+                    f'<div class="kv-note"><b>Opponent check status: Check failed</b> — '
+                    f'{ui.safe(result.opponent_error or "Could not complete.")} '
+                    "(Not an objection against the claim.)</div>"
+                )
+            elif result.opponent_objections:
+                serious_ct = sum(
+                    1
+                    for o in result.opponent_objections
+                    if o.severity == "serious" and o.status in ("supported", "not_established")
+                )
+                note_cls = "kv-note" if serious_ct else "kv-info"
+                msg = (
+                    f"Opponent check raised {len(result.opponent_objections)} objection(s) ({serious_ct} serious). See Evidence & PII tab."
+                    if serious_ct
+                    else f"Opponent check raised {len(result.opponent_objections)} minor/unverified note(s); YES maintained. See Evidence & PII tab."
+                )
+                opp_html = f'<div class="{note_cls}">{ui.safe(msg)}</div>'
 
-        # Re-run control cleanly placed in side panel
+        rows = [
+            ("Loss date", claim_dict["loss_date"]),
+            ("Insured insurer", claim_dict["insured_insurer"]),
+            ("Adverse insurer", adverse_insurer_label),
+            ("Vehicles", f"{claim_dict['insured_vehicle']} vs {claim_dict.get('other_vehicle') or 'None'}"),
+            ("Knock-for-Knock", kfk_txt),
+            ("Paid by insurer", money(float(claim_dict["insurer_paid"]))),
+            ("Customer deductible", money(float(claim_dict["deductible"]))),
+        ]
+        if result is not None:
+            opp_changed = result.decision == "unclear" and result.initial_decision == "yes"
+            fault_val = (
+                f"{result.initial_fault_percent}% (initial YES)"
+                if opp_changed and result.initial_fault_percent is not None
+                else f"{result.other_party_fault_percent}%"
+            )
+            rows.extend(
+                [
+                    ("Adverse fault", fault_val),
+                    ("Total recoverable", money(result.recoverable_amount)),
+                    ("Insurer recovery share", money(result.insurer_recovery)),
+                    ("Customer deductible refund", money(result.customer_deductible_refund)),
+                ]
+            )
+        kv_rows = "".join(
+            f'<div class="kv-row"><span class="kv-k">{ui.safe(k)}</span><span class="kv-v">{ui.safe(v)}</span></div>'
+            for k, v in rows
+        )
+        ui.html(f'<div class="kv-box">{kv_rows}{opp_html}</div>')
+
+    def _render_rerun_box() -> None:
         with st.expander("Re-run analysis", expanded=False):
             st.caption("Starts a new investigation run for this claim.")
             expected_names = entry.get("expected_doc_names") or [Path(p).name for p in entry.get("doc_paths", [])]
@@ -1114,8 +1306,9 @@ def _render_workbench(cid: str, entry: dict[str, Any]) -> None:
                     S.rerun_confirm.pop(cid, None)
                     st.rerun()
 
-    with main_col:
-        if out.interrupted:
+    if out.interrupted:
+        ov_l, ov_r = st.columns([1.2, 1], gap="medium")
+        with ov_l:
             ui.banner(
                 "amber",
                 "Action required: agent paused for missing information",
@@ -1164,7 +1357,6 @@ def _render_workbench(cid: str, entry: dict[str, Any]) -> None:
                             if not reopened_pause:
                                 entry["outcome"] = ctrl.resume_claim(cid, reply)
                             else:
-                                # Re-hydrated after restart: continue seamlessly with adjuster follow-up appended
                                 updated_notes = f"{claim_obj.adjuster_notes}\n\nAdjuster follow-up: {reply.strip()}"
                                 updated_claim = claim_obj.model_copy(update={"adjuster_notes": updated_notes})
                                 use_off = cid.startswith("CLM-DEMO-") and not _has_api_key()
@@ -1173,230 +1365,265 @@ def _render_workbench(cid: str, entry: dict[str, Any]) -> None:
                     except Exception as exc:
                         st.error(f"Could not resume investigation: {exc}")
             st.caption("Automatic masking can miss uncommon names; avoid entering unnecessary personal details.")
-            return
+            _render_steps_panel(out.trace, title="Recorded agent steps")
+        with ov_r:
+            _render_kv_summary()
+            _render_rerun_box()
+        return
 
-        assert result is not None
-        _render_decision_banner_and_kpis(result)
+    assert result is not None
+    pursuit_log_note = "Estimated pursuit cost: Not calculated"
+    pursuit_input_invalid = False
 
-        # ---- Worth Pursuing Advisory Calculator (Eligible YES claims only) ----
-        pursuit_log_note = "Estimated pursuit cost: Not calculated"
-        pursuit_input_invalid = False
-        if result.decision == "yes" and result.insurer_recovery > 0:
-            with st.container(border=True):
-                st.markdown("**Worth pursuing (advisory estimate)**")
-                wc1, wc2 = st.columns([1.1, 1.9])
-                raw_cost = wc1.text_input(
-                    "Estimated pursuit cost (INR, estimate)",
-                    value="",
-                    placeholder="Leave blank if unknown",
-                    key=f"pursuit_cost_{cid}_{entry['run_no']}",
-                    help="Advisory only: Net = Insurer recovery share minus estimated pursuit cost.",
-                ).strip()
-                if raw_cost == "":
-                    worth = calculate_worth_pursuing(result.insurer_recovery, None)
-                    wc2.info("**Not calculated** — enter an estimated pursuit cost to compare against the insurer recovery share.")
+    tabs = st.tabs(["Overview", "Evidence & PII", "Letter & approval"])
+
+    with tabs[0]:
+        ov_l, ov_r = st.columns([1.15, 1], gap="medium")
+        with ov_l:
+            opp_changed = result.decision == "unclear" and result.initial_decision == "yes"
+            if result.decision == "yes":
+                tone, title = "green", "YES: Eligible for subrogation recovery"
+            elif result.decision == "unclear":
+                tone = "amber"
+                if result.opponent_check_failed:
+                    title = "UNCLEAR: Opponent check failed (initial finding was YES)"
+                elif opp_changed:
+                    title = "UNCLEAR: Changed from YES by Opponent check"
                 else:
-                    try:
-                        parsed_cost = float(raw_cost.replace(",", "").replace("₹", "").strip())
-                        worth = calculate_worth_pursuing(result.insurer_recovery, parsed_cost)
-                        pursuit_log_note = (
-                            f"Estimated pursuit cost: INR {worth.estimated_pursuit_cost:,.2f} | "
-                            f"Net insurer share: INR {worth.net_estimated_recovery:,.2f} ({worth.status_label})"
-                        )
-                        if worth.worth_pursuing:
-                            wc2.success(
-                                f"**{worth.status_label}** — Insurer share ₹{worth.insurer_recovery_share:,.2f} "
-                                f"− Estimated cost ₹{worth.estimated_pursuit_cost:,.2f} = **₹{worth.net_estimated_recovery:,.2f}**"
+                    title = "UNCLEAR: Escalated for human review"
+            else:
+                tone = "red"
+                title = (
+                    "NO: Blocked by GI Council Knock-for-Knock"
+                    if result.knock_for_knock_blocked
+                    else "NO: Own fault"
+                    if result.other_party_fault_percent == 0
+                    else "NO: Not eligible"
+                )
+            ui.banner(tone, title, f"Rule {result.rule_id}: {result.rule_citation}")
+
+            if result.decision == "yes" and result.insurer_recovery > 0:
+                with st.container(border=True):
+                    st.markdown("**Worth pursuing (advisory estimate)**")
+                    wc1, wc2 = st.columns([1.05, 1.85])
+                    raw_cost = wc1.text_input(
+                        "Estimated pursuit cost (INR, estimate)",
+                        value="",
+                        placeholder="Leave blank if unknown",
+                        key=f"pursuit_cost_{cid}_{entry['run_no']}",
+                        help="Advisory only: Net = Insurer recovery share minus estimated pursuit cost.",
+                    ).strip()
+                    if raw_cost == "":
+                        worth = calculate_worth_pursuing(result.insurer_recovery, None)
+                        wc2.info("**Not calculated** — enter an estimated pursuit cost to compare against the insurer recovery share.")
+                    else:
+                        try:
+                            parsed_cost = float(raw_cost.replace(",", "").replace("₹", "").strip())
+                            worth = calculate_worth_pursuing(result.insurer_recovery, parsed_cost)
+                            pursuit_log_note = (
+                                f"Estimated pursuit cost: INR {worth.estimated_pursuit_cost:,.2f} | "
+                                f"Net insurer share: INR {worth.net_estimated_recovery:,.2f} ({worth.status_label})"
                             )
-                        else:
-                            wc2.warning(
-                                f"**{worth.status_label}** — Insurer share ₹{worth.insurer_recovery_share:,.2f} "
-                                f"− Estimated cost ₹{worth.estimated_pursuit_cost:,.2f} = **₹{worth.net_estimated_recovery:,.2f}**"
-                            )
-                    except ValueError as exc:
-                        pursuit_input_invalid = True
-                        wc2.error(f"Invalid estimated pursuit cost: {exc}")
-                st.caption("Advice only — based on insurer recovery share minus estimated pursuit cost. Does not change liability or approve anything.")
+                            if worth.worth_pursuing:
+                                wc2.success(
+                                    f"**{worth.status_label}** — Insurer share ₹{worth.insurer_recovery_share:,.2f} "
+                                    f"− Estimated cost ₹{worth.estimated_pursuit_cost:,.2f} = **₹{worth.net_estimated_recovery:,.2f}**"
+                                )
+                            else:
+                                wc2.warning(
+                                    f"**{worth.status_label}** — Insurer share ₹{worth.insurer_recovery_share:,.2f} "
+                                    f"− Estimated cost ₹{worth.estimated_pursuit_cost:,.2f} = **₹{worth.net_estimated_recovery:,.2f}**"
+                                )
+                        except ValueError as exc:
+                            pursuit_input_invalid = True
+                            wc2.error(f"Invalid estimated pursuit cost: {exc}")
+                    st.caption("Advice only — based on insurer recovery share minus estimated pursuit cost. Does not change liability or approve anything.")
 
-        tabs = st.tabs(["Evidence & PII", "Letter & approval"])
+            _render_steps_panel(out.trace, title="Recorded agent steps")
+            _render_rerun_box()
 
-        with tabs[0]:
-            masked = st.toggle("What Gemini Sees (Masked PII)", value=True, key=f"pii_tog_{cid}")
-            st.caption("Showing masked text." if masked else "Local Adjuster View (Restored PII)")
-            tokens = sorted(out.pii_mapping.items(), key=lambda kv: -len(kv[1]))
+        with ov_r:
+            _render_kv_summary()
+            for flag in result.conflicts:
+                st.warning(flag)
 
-            def view(value: str) -> str:
-                if not masked:
-                    return ctrl.restore_letter(cid, value)
-                for token, original in tokens:
-                    value = re.sub(re.escape(original), lambda _: token, value, flags=re.I)
-                return value
+    with tabs[1]:
+        masked = st.toggle("What Gemini Sees (Masked PII)", value=True, key=f"pii_tog_{cid}")
+        st.caption("Showing masked text." if masked else "Local Adjuster View (Restored PII)")
+        tokens = sorted(out.pii_mapping.items(), key=lambda kv: -len(kv[1]))
 
-            for ev in result.evidence:
-                tag = '<span class="tag ok">VERIFIED</span>' if ev.verified else '<span class="tag bad">FAILED</span>'
+        def view(value: str) -> str:
+            if not masked:
+                return ctrl.restore_letter(cid, value)
+            for token, original in tokens:
+                value = re.sub(re.escape(original), lambda _: token, value, flags=re.I)
+            return value
+
+        for ev in result.evidence:
+            tag = '<span class="tag ok">VERIFIED</span>' if ev.verified else '<span class="tag bad">FAILED</span>'
+            ui.html(
+                f'<div class="card">{tag}<b>{ui.safe(f"[{ev.document} | Page {ev.page}]")}</b>'
+                f"<br>{ui.safe(view(ev.quote))}</div>"
+            )
+        if not result.evidence:
+            st.info("No documentary evidence quotes attached to this decision.")
+
+        if result.opponent_objections:
+            st.markdown("#### Opponent check objections")
+            for idx, obj in enumerate(result.opponent_objections, 1):
+                sev_cls = "bad" if obj.severity == "serious" else "navy-bg"
+                status_lbl = obj.status.replace("_", " ").upper()
+                quote_html = ""
+                if obj.quote:
+                    q_flag = "VERIFIED" if obj.quote_verified else "UNVERIFIED"
+                    loc_txt = f"[{obj.document or 'doc'} | Page {obj.page or '?'}]"
+                    quote_html = f"<br><small><b>{ui.safe(loc_txt)} ({q_flag}):</b> {ui.safe(view(obj.quote))}</small>"
+                elif obj.missing_document:
+                    quote_html = f"<br><small><b>Missing document type:</b> {ui.safe(obj.missing_doc_type or 'unspecified')}</small>"
                 ui.html(
-                    f'<div class="card">{tag}<b>{ui.safe(f"[{ev.document} | Page {ev.page}]")}</b>'
-                    f"<br>{ui.safe(view(ev.quote))}</div>"
+                    f'<div class="card">'
+                    f'<span class="tag {sev_cls}">{obj.severity.upper()} · {status_lbl}</span>'
+                    f'<b>Objection {idx}</b><br>{ui.safe(view(obj.text))}{quote_html}'
+                    f"</div>"
                 )
-            if not result.evidence:
-                st.info("No documentary evidence quotes attached to this decision.")
 
-            if result.opponent_objections:
-                st.markdown("#### Opponent check objections")
-                for idx, obj in enumerate(result.opponent_objections, 1):
-                    sev_cls = "bad" if obj.severity == "serious" else "navy-bg"
-                    status_lbl = obj.status.replace("_", " ").upper()
-                    quote_html = ""
-                    if obj.quote:
-                        q_flag = "VERIFIED" if obj.quote_verified else "UNVERIFIED"
-                        loc_txt = f"[{obj.document or 'doc'} | Page {obj.page or '?'}]"
-                        quote_html = f"<br><small><b>{ui.safe(loc_txt)} ({q_flag}):</b> {ui.safe(view(obj.quote))}</small>"
-                    elif obj.missing_document:
-                        quote_html = f"<br><small><b>Missing document type:</b> {ui.safe(obj.missing_doc_type or 'unspecified')}</small>"
-                    ui.html(
-                        f'<div class="card">'
-                        f'<span class="tag {sev_cls}">{obj.severity.upper()} · {status_lbl}</span>'
-                        f'<b>Objection {idx}</b><br>{ui.safe(view(obj.text))}{quote_html}'
-                        f"</div>"
+        with st.expander("Parsed documents"):
+            for page in out.masked_pages:
+                st.markdown(f"**{page.document}, page {page.page}**")
+                st.text(view(page.text))
+
+        with st.expander(f"Local PII token vault ({len(out.pii_mapping)} tokens)"):
+            if masked:
+                st.info("Switch off the masked toggle to inspect original values.")
+            else:
+                st.table([{"Token": k, "Original": o} for k, o in out.pii_mapping.items()])
+
+    with tabs[2]:
+        eligible = result.decision == "yes" and result.recoverable_amount > 0
+        locked = entry.get("decision") is not None
+        letter = ""
+        if eligible:
+            left, right = st.columns(2)
+            letter = left.text_area(
+                "Letter to approve (restored, editable)",
+                ctrl.restore_letter(cid, result.draft_letter_masked),
+                height=380,
+                key=f"letter_{cid}_{entry['run_no']}",
+                disabled=locked,
+            )
+            right.text_area(
+                "Masked draft letter (read-only)",
+                result.draft_letter_masked,
+                height=380,
+                key=f"masked_{cid}_{entry['run_no']}",
+                disabled=True,
+            )
+        else:
+            st.info("No demand letter is drafted for this outcome. Record your review disposition below.")
+
+        remark = st.text_input("Adjuster notes", key=f"remark_{cid}_{entry['run_no']}", disabled=locked)
+        full_decision_note = f"{remark} | {pursuit_log_note}".strip(" |")
+
+        if eligible:
+            b_app, b_send, b_send_mask, b_rej = st.columns(4)
+            if b_app.button("Approve & Generate PDF", type="primary", disabled=locked or pursuit_input_invalid, width="stretch"):
+                try:
+                    pdf = render_demand_letter_pdf_bytes(
+                        ctrl.restore_letter(cid, letter),
+                        result,
+                        approved_by=S.user,
                     )
-
-            with st.expander("Parsed documents"):
-                for page in out.masked_pages:
-                    st.markdown(f"**{page.document}, page {page.page}**")
-                    st.text(view(page.text))
-
-            with st.expander(f"Local PII token vault ({len(out.pii_mapping)} tokens)"):
-                if masked:
-                    st.info("Switch off the masked toggle to inspect original values.")
-                else:
-                    st.table([{"Token": k, "Original": o} for k, o in out.pii_mapping.items()])
-
-        with tabs[1]:
-            eligible = result.decision == "yes" and result.recoverable_amount > 0
-            locked = entry.get("decision") is not None
-            letter = ""
-            if eligible:
-                left, right = st.columns(2)
-                letter = left.text_area(
-                    "Letter to approve (restored, editable)",
-                    ctrl.restore_letter(cid, result.draft_letter_masked),
-                    height=380,
-                    key=f"letter_{cid}_{entry['run_no']}",
-                    disabled=locked,
-                )
-                right.text_area(
-                    "Masked draft letter (read-only)",
-                    result.draft_letter_masked,
-                    height=380,
-                    key=f"masked_{cid}_{entry['run_no']}",
-                    disabled=True,
-                )
-            else:
-                st.info("No demand letter is drafted for this outcome. Record your review disposition below.")
-
-            remark = st.text_input("Adjuster notes", key=f"remark_{cid}_{entry['run_no']}", disabled=locked)
-            full_decision_note = f"{remark} | {pursuit_log_note}".strip(" |")
-
-            if eligible:
-                b_app, b_send, b_send_mask, b_rej = st.columns(4)
-                if b_app.button("Approve & Generate PDF", type="primary", disabled=locked or pursuit_input_invalid, width="stretch"):
-                    try:
-                        pdf = render_demand_letter_pdf_bytes(
-                            ctrl.restore_letter(cid, letter),
-                            result,
-                            approved_by=S.user,
-                        )
-                        ctrl.record_human_decision(cid, "approve", result, notes=f"{S.user}: {full_decision_note}")
-                        entry["pdf"] = pdf
-                        entry["decision"] = "approved"
-                        st.rerun()
-                    except Exception as exc:
-                        st.error(f"Approval failed: {exc}")
-
-                if b_send.button("Send letter", disabled=locked or pursuit_input_invalid, width="stretch"):
-                    try:
-                        restored_body = ctrl.restore_letter(cid, letter)
-                        pdf = render_demand_letter_pdf_bytes(restored_body, result, approved_by=S.user)
-                        ctrl.record_human_decision(cid, "approve", result, notes=f"SENT by {S.user}: {full_decision_note}")
-                        recipient = claim_dict.get("other_insurer") or "Adverse Party"
-                        msg = f"Restored demand letter prepared & logged for dispatch to {recipient} by {S.user}."
-                        ctrl.db.log_audit(cid, "demand_letter_sent", "AdjusterWorkbench", msg, human_action="send")
-                        entry["pdf"] = pdf
-                        entry["decision"] = "approved"
-                        entry["sent_note"] = msg
-                        entry["dispatch_text"] = restored_body
-                        st.rerun()
-                    except Exception as exc:
-                        st.error(f"Send failed: {exc}")
-
-                if b_send_mask.button("Send masked draft", disabled=locked or pursuit_input_invalid, width="stretch"):
-                    try:
-                        pdf = render_demand_letter_pdf_bytes(
-                            result.draft_letter_masked,
-                            result,
-                            approved_by=S.user,
-                        )
-                        ctrl.record_human_decision(cid, "approve", result, notes=f"SENT MASKED by {S.user}: {full_decision_note}")
-                        recipient = claim_dict.get("other_insurer") or "Adverse Party"
-                        msg = f"Masked demand draft prepared & logged for dispatch to {recipient} by {S.user}."
-                        ctrl.db.log_audit(cid, "demand_letter_sent", "AdjusterWorkbench", msg, human_action="send_masked")
-                        entry["pdf"] = pdf
-                        entry["decision"] = "approved"
-                        entry["sent_note"] = msg
-                        entry["dispatch_text"] = result.draft_letter_masked
-                        st.rerun()
-                    except Exception as exc:
-                        st.error(f"Send masked draft failed: {exc}")
-
-                if b_rej.button("Reject", disabled=locked or pursuit_input_invalid, width="stretch"):
-                    ctrl.record_human_decision(cid, "reject", result, notes=f"{S.user}: {full_decision_note}")
-                    entry["decision"] = "rejected"
+                    ctrl.record_human_decision(cid, "approve", result, notes=f"{S.user}: {full_decision_note}")
+                    entry["pdf"] = pdf
+                    entry["decision"] = "approved"
                     st.rerun()
-            else:
-                if st.button("Close review as not recoverable", disabled=locked, width="stretch"):
-                    ctrl.record_human_decision(cid, "reject", result, notes=f"{S.user}: {remark}")
-                    entry["decision"] = "rejected"
+                except Exception as exc:
+                    st.error(f"Approval failed: {exc}")
+
+            if b_send.button("Send letter", disabled=locked or pursuit_input_invalid, width="stretch"):
+                try:
+                    restored_body = ctrl.restore_letter(cid, letter)
+                    pdf = render_demand_letter_pdf_bytes(restored_body, result, approved_by=S.user)
+                    ctrl.record_human_decision(cid, "approve", result, notes=f"SENT by {S.user}: {full_decision_note}")
+                    recipient = claim_dict.get("other_insurer") or "Adverse Party"
+                    msg = f"Restored demand letter prepared & logged for dispatch to {recipient} by {S.user}."
+                    ctrl.db.log_audit(cid, "demand_letter_sent", "AdjusterWorkbench", msg, human_action="send")
+                    entry["pdf"] = pdf
+                    entry["decision"] = "approved"
+                    entry["sent_note"] = msg
+                    entry["dispatch_text"] = restored_body
                     st.rerun()
+                except Exception as exc:
+                    st.error(f"Send failed: {exc}")
 
-            if entry.get("sent_note"):
-                st.success(entry["sent_note"])
+            if b_send_mask.button("Send masked draft", disabled=locked or pursuit_input_invalid, width="stretch"):
+                try:
+                    pdf = render_demand_letter_pdf_bytes(
+                        result.draft_letter_masked,
+                        result,
+                        approved_by=S.user,
+                    )
+                    ctrl.record_human_decision(cid, "approve", result, notes=f"SENT MASKED by {S.user}: {full_decision_note}")
+                    recipient = claim_dict.get("other_insurer") or "Adverse Party"
+                    msg = f"Masked demand draft prepared & logged for dispatch to {recipient} by {S.user}."
+                    ctrl.db.log_audit(cid, "demand_letter_sent", "AdjusterWorkbench", msg, human_action="send_masked")
+                    entry["pdf"] = pdf
+                    entry["decision"] = "approved"
+                    entry["sent_note"] = msg
+                    entry["dispatch_text"] = result.draft_letter_masked
+                    st.rerun()
+                except Exception as exc:
+                    st.error(f"Send masked draft failed: {exc}")
 
-            dl1, dl2 = st.columns(2)
-            if entry.get("pdf"):
-                dl1.download_button(
-                    "Download demand letter (PDF)",
-                    entry["pdf"],
-                    f"demand_{cid}.pdf",
-                    "application/pdf",
-                    width="stretch",
-                )
-            elif entry.get("decision") == "approved" and eligible:
-                # Reopened approved claim: let adjuster download PDF right away
-                restored_pdf = render_demand_letter_pdf_bytes(
-                    ctrl.restore_letter(cid, result.draft_letter_masked),
-                    result,
-                    approved_by=S.user,
-                )
-                dl1.download_button(
-                    "Download demand letter (PDF)",
-                    restored_pdf,
-                    f"demand_{cid}.pdf",
-                    "application/pdf",
-                    width="stretch",
-                )
-            if entry.get("dispatch_text"):
-                dl2.download_button(
-                    "Download email notice (.txt)",
-                    entry["dispatch_text"],
-                    f"notice_{cid}.txt",
-                    "text/plain",
-                    width="stretch",
-                )
+            if b_rej.button("Reject", disabled=locked or pursuit_input_invalid, width="stretch"):
+                ctrl.record_human_decision(cid, "reject", result, notes=f"{S.user}: {full_decision_note}")
+                entry["decision"] = "rejected"
+                st.rerun()
+        else:
+            if st.button("Close review as not recoverable", disabled=locked, width="stretch"):
+                ctrl.record_human_decision(cid, "reject", result, notes=f"{S.user}: {remark}")
+                entry["decision"] = "rejected"
+                st.rerun()
+
+        if entry.get("sent_note"):
+            st.success(entry["sent_note"])
+
+        dl1, dl2 = st.columns(2)
+        if entry.get("pdf"):
+            dl1.download_button(
+                "Download demand letter (PDF)",
+                entry["pdf"],
+                f"demand_{cid}.pdf",
+                "application/pdf",
+                width="stretch",
+            )
+        elif entry.get("decision") == "approved" and eligible:
+            restored_pdf = render_demand_letter_pdf_bytes(
+                ctrl.restore_letter(cid, result.draft_letter_masked),
+                result,
+                approved_by=S.user,
+            )
+            dl1.download_button(
+                "Download demand letter (PDF)",
+                restored_pdf,
+                f"demand_{cid}.pdf",
+                "application/pdf",
+                width="stretch",
+            )
+        if entry.get("dispatch_text"):
+            dl2.download_button(
+                "Download email notice (.txt)",
+                entry["dispatch_text"],
+                f"notice_{cid}.txt",
+                "text/plain",
+                width="stretch",
+            )
 
 
 # ---------------------------------------------------------------------------
-# Page 5: How It Works
+# Workspace Top Bar & Page Router
 # ---------------------------------------------------------------------------
+_render_workspace_topbar()
 if S.page == "Dashboard":
     page_dashboard()
 elif S.page == "Claims queue":
