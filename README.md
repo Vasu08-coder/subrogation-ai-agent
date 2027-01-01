@@ -2,6 +2,8 @@
 
 **Checks whether recovery is allowed, quotes verified documentary evidence, calculates the amount deterministically, and leaves final approval to a human adjuster.**
 
+> **Submission Notice:** *Internship project submission for ValueMomentum. Not a ValueMomentum product.*
+
 ![Python](https://img.shields.io/badge/Python-3.10%2B-0F2942?style=flat-square)
 ![Streamlit](https://img.shields.io/badge/Streamlit-1.65-FF4B4B?style=flat-square)
 ![LangGraph](https://img.shields.io/badge/LangGraph-1.2-1F2937?style=flat-square)
@@ -115,13 +117,12 @@ All **29 unit and integration tests** pass offline (`python -m pytest -v` → **
 
 ### Offline Workflow Checks (`evaluate.py` & `compare_opponent.py`)
 
-> **Important Scope Note:** Both scripts below use deterministic offline simulators (`OfflineAgentSimulatorLLM` / `OfflineOpponentComparisonLLM`) to test workflow routing, quote checks, and letter removal. **They do not measure live Gemini AI accuracy.**
+> **Important Scope Note:** Both scripts below use deterministic offline simulators (`OfflineAgentSimulatorLLM` / `OfflineOpponentComparisonLLM`) to verify **workflow routing, Knock-for-Knock gating, verbatim quote checks, math execution, and Opponent letter removal only**. **Live Gemini AI accuracy has not yet been measured.**
 
 * **`python tests/evaluate.py --mode offline`** (30 synthetic cases: `20` Dev, `10` Held-Out):
-  * Simulated LangGraph workflow achieved `100.0%` decision accuracy, `0.0%` missed recovery, `0.0%` false positives, `100.0%` verbatim quote verification, and `100.0%` deterministic payout math across all 30 cases (vs. `33.3%` decision accuracy on the simulated FNOL-only baseline).
+  * Exercises the end-to-end LangGraph state machine (vs. an FNOL-only baseline path) deterministically offline to confirm every branch completes without schema errors, unverified quotes are rejected, and Python payout calculations execute cleanly. Live Gemini accuracy is **not** measured by this offline run.
 * **`python tests/compare_opponent.py`** (30 synthetic cases, `enable_opponent_check` OFF vs. ON):
-  * `opponent_off`: `yes=10`, `no=8`, `unclear=12` (`interrupted=3`), `letters_drafted=10`, `flipped_to_unclear=0`
-  * `opponent_on`: `yes=9`, `no=8`, `unclear=13` (`interrupted=3`), `letters_drafted=9`, `flipped_to_unclear=1`
+  * Verifies workflow behavior when toggling the Opponent step: turning it ON executes the adverse review on eligible cases, checks objection quotes/missing-document claims, flips serious verified objections from `yes` to `unclear`, and removes the demand letter before human review (`1` simulated flip out of `10` eligible paths). Like `evaluate.py --mode offline`, this checks workflow mechanics only—not live Gemini accuracy.
 
 ---
 
@@ -145,15 +146,22 @@ All **29 unit and integration tests** pass offline (`python -m pytest -v` → **
 
 ## Demo Screenshots (`assets/`)
 
-Capture browser screenshots into [`assets/`](assets/) for your repository presentation:
+All screenshots below were captured from the running Streamlit workbench using **synthetic sample data only** (`CLM-DEMO-01..05` and the 10-row synthetic import pack):
 
-| Screenshot File | What to Capture |
-| :--- | :--- |
-| `assets/01_landing_and_signin.png` | Shift-style home landing page and dedicated Sign-in / Register view |
-| `assets/02_dashboard.png` | Recovery Dashboard KPI row, decision chart, and bottom sidebar profile card |
-| `assets/03_claims_queue.png` | Claims queue with `Requires action` and `Completed` tabs + search |
-| `assets/04_import_claims.png` | Bulk Import preview table highlighting valid vs. invalid rows |
-| `assets/05_claim_workbench.png` | Claim workbench with Opponent check objections, Worth-pursuing calculator, and Letter approval |
+### 1. Home Landing & Account Sign-In / Registration
+| Home Landing Page | Sign-In / Create Account |
+| :---: | :---: |
+| ![Home landing page](assets/01_landing_home.png) | ![Sign-in and registration page](assets/02_signin_register.png) |
+
+### 2. Recovery Dashboard & Claims Queue
+| Recovery Dashboard | Claims Queue (`Requires action`) |
+| :---: | :---: |
+| ![Recovery Dashboard](assets/03_dashboard.png) | ![Claims Queue](assets/04_claims_queue.png) |
+
+### 3. Bulk Excel/CSV Import & Claim Workbench
+| Bulk Import Validation Preview | Claim Workbench (`CLM-DEMO-01`) |
+| :---: | :---: |
+| ![Bulk Import Preview](assets/05_import_claims.png) | ![Claim Workbench](assets/06_claim_workbench.png) |
 
 ---
 
@@ -161,7 +169,7 @@ Capture browser screenshots into [`assets/`](assets/) for your repository presen
 
 | Layer | File | Responsibility |
 | :--- | :--- | :--- |
-| **UI** | `welcome.py` | Shift-inspired home landing page, dedicated Sign-in / Register page, and How-it-works guide |
+| **UI** | `welcome.py` | Home landing page, dedicated Sign-in / Register page, and How-it-works guide |
 | **UI** | `app.py` | 6-page Streamlit workbench (`Dashboard`, `Claims queue`, `New claim`, `Import claims`, `Claim workbench`, `How it works`) |
 | **UI** | `ui_theme.py` | Escaped HTML/CSS cards, headers, status badges, KPI grids, and sidebar profile card |
 | **Controller** | `agent/controller.py` | Orchestrates PII masking, PDF loading, LangGraph workflow, Guidewire-style JSON, and SQLite audit logging |
@@ -294,9 +302,10 @@ python tests/evaluate.py --mode live --split held_out --delay 4
 
 ## Limitations
 
+* **Internship project disclaimer:** Internship project submission for ValueMomentum. Not a ValueMomentum product.
 * **Synthetic data only:** All claims, policies, FIRs, invoices, and witness statements are synthetic; real insurer claim files have not been tested.
 * **Simplified rule book (not legal advice):** Rules in `rules/liability_rules.yaml` are simplified demonstration rules inspired by the Motor Vehicles Act, 1988, Driving Regulations, 2017, and GI Council Knock-for-Knock principles.
-* **Local prototype sign-in:** Adjuster accounts (`users` table in SQLite with PBKDF2-HMAC password hashing and a default `vasu` / `adjuster123` account) are for local workbench identification and are not enterprise SSO.
+* **Local prototype sign-in:** Adjuster accounts (`users` table in SQLite with PBKDF2-HMAC password hashing; no pre-seeded default credentials — adjusters register an account on first launch) are for local workbench identification and are not enterprise SSO.
 * **No external email or Guidewire integration:** `Send letter` / `Send masked draft` prepares a local PDF and notice download and logs the dispatch in SQLite; Guidewire JSON payloads are local previews only.
 * **App-restart recovery behavior:** Claims reopened from SQLite after an app restart are re-hydrated in the UI so you can inspect evidence, approve, send, or reject them. For paused (`awaiting_human_info`) claims reopened after a restart, submitting missing details starts a fresh workflow run with your follow-up note appended (and prompts to re-upload any non-sample PDFs if temp files are no longer on disk).
-* **Live external services not tested:** Google Sheets read-only sync (`integrations/sheets_client.py`) has only been tested with mocked `gspread` / `Credentials` objects (not a live Google Cloud Service Account/Spreadsheet), and live Gemini API execution of the Opponent prompt and 10-row live import batch has not been run.
+* **Live external services & AI accuracy not yet measured:** Offline tests and evaluation scripts verify workflow mechanics only—live Gemini AI accuracy on the 30-case dataset, Opponent prompt, and 10-row live import batch has not yet been measured. Google Sheets read-only sync (`integrations/sheets_client.py`) has only been tested with mocked `gspread` / `Credentials` objects (not a live Google Cloud Service Account/Spreadsheet).

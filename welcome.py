@@ -1,4 +1,4 @@
-"""Shift-inspired landing home page, separate Sign-in / Registration page, and guide."""
+"""Home landing page, separate Sign-in / Registration page, and guide."""
 
 from __future__ import annotations
 
@@ -27,9 +27,9 @@ def workflow_cards() -> None:
 
 def _render_top_navbar(show_auth_buttons: bool = True) -> None:
     c_brand, c_links, c_in, c_reg = st.columns([1.8, 2.8, 0.9, 1.0])
-    c_brand.markdown('<div class="shift-brand">KNOCKCHECK AI</div>', unsafe_allow_html=True)
+    c_brand.markdown('<div class="hero-brand">KNOCKCHECK AI</div>', unsafe_allow_html=True)
     c_links.markdown(
-        '<div class="shift-nav-links">'
+        '<div class="hero-nav-links">'
         "<span>Knock-for-Knock Gate</span>"
         "<span>Evidence Audit</span>"
         "<span>Adjuster Workbench</span>"
@@ -104,12 +104,12 @@ def _render_workflow_preview_frame() -> None:
 </svg>
 """
     ui.html(
-        '<div class="shift-frame">'
-        '<div class="shift-frame-bar">'
+        '<div class="preview-frame">'
+        '<div class="preview-frame-bar">'
         "<span>KNOCKCHECK AI · WORKBENCH</span>"
-        '<span class="shift-frame-dots"><i></i><i></i><i></i></span>'
+        '<span class="preview-frame-dots"><i></i><i></i><i></i></span>'
         "</div>"
-        f'<div class="shift-frame-body">{svg_graph}</div>'
+        f'<div class="preview-frame-body">{svg_graph}</div>'
         "</div>"
     )
 
@@ -120,10 +120,10 @@ def _render_landing_home() -> None:
     col_left, col_right = st.columns([1.08, 1.0], gap="large")
     with col_left:
         ui.html(
-            '<h1 class="shift-h1">Experience <span>Knock-for-Knock</span> subrogation AI in action</h1>'
-            '<p class="shift-lead">Checks whether motor claim recovery is allowed, quotes verified documentary '
+            '<h1 class="hero-h1">Experience <span>Knock-for-Knock</span> subrogation AI in action</h1>'
+            '<p class="hero-lead">Checks whether motor claim recovery is allowed, quotes verified documentary '
             "evidence, calculates the rupee split deterministically, and leaves final approval to an adjuster.</p>"
-            '<p class="shift-sub">Built to stop motor claims leakage: PII is masked locally before AI calls, '
+            '<p class="hero-sub">Built to stop motor claims leakage: PII is masked locally before AI calls, '
             "Indian Knock-for-Knock signatories are screened first, and an Opponent step challenges weak findings.</p>"
         )
         b1, b2, _ = st.columns([1, 1, 1.2])
@@ -139,13 +139,14 @@ def _render_landing_home() -> None:
 
     st.markdown('<div style="margin-top:18px;"></div>', unsafe_allow_html=True)
     workflow_cards()
+    st.caption("Internship project submission for ValueMomentum. Not a ValueMomentum product.")
 
 
 def _render_auth_page(mode: str) -> None:
     from db.database import SubrogationDB
 
     db = SubrogationDB()
-    db.ensure_default_user()
+    has_existing_users = db.has_users()
     _render_top_navbar(show_auth_buttons=False)
 
     _, mid, _ = st.columns([1, 1.35, 1])
@@ -162,9 +163,12 @@ def _render_auth_page(mode: str) -> None:
         with tab_in:
             with st.form("signin_form"):
                 st.subheader("Sign in to workbench")
-                username = st.text_input("Username", placeholder="e.g. vasu")
+                username = st.text_input("Username", placeholder="Enter your username")
                 password = st.text_input("Password", type="password", placeholder="Enter password")
-                st.caption("Default local account: `vasu` / `adjuster123`")
+                if not has_existing_users:
+                    st.info("No local adjuster account exists yet on this database. Switch to the **Create account** tab to register.")
+                else:
+                    st.caption("Sign in with your registered local adjuster account, or register a new one in **Create account**.")
                 if st.form_submit_button("Sign in & start workbench", type="primary", width="stretch"):
                     auth = db.authenticate_user(username, password)
                     if auth is not None:
@@ -195,10 +199,11 @@ def _render_auth_page(mode: str) -> None:
                             st.session_state.auth_view = "landing"
                             st.rerun()
                         st.error(msg)
+        st.caption("Internship project submission for ValueMomentum. Not a ValueMomentum product.")
 
 
 def sign_in_page() -> None:
-    """Two-step Shift-inspired landing page -> dedicated Sign-in / Register page."""
+    """Two-step home landing page -> dedicated Sign-in / Register page."""
     view = st.session_state.get("auth_view", "landing")
     if view in ("signin", "register"):
         _render_auth_page(view)
@@ -248,5 +253,6 @@ def render_how_it_works_page() -> None:
             "- **Simplified rule book:** Rules in `rules/liability_rules.yaml` are inspired by the Motor Vehicles Act, 1988, "
             "Driving Regulations, 2017, and GI Council principles — **not legal advice**.\n"
             "- **Persistent workbench:** Claims saved in SQLite can be reopened, reviewed, approved, sent, or rejected "
-            "even after an app restart."
+            "even after an app restart.\n"
+            "- **Submission notice:** Internship project submission for ValueMomentum. Not a ValueMomentum product."
         )

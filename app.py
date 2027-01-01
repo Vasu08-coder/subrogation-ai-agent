@@ -342,6 +342,7 @@ with st.sidebar:
     if s_col.button("Sign out", width="stretch"):
         S.clear()
         st.rerun()
+    st.caption("Internship project submission for ValueMomentum. Not a ValueMomentum product.")
 
 
 # ---------------------------------------------------------------------------

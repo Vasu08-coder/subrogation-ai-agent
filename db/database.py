@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import hmac
 import json
+import os
 import secrets
 import sqlite3
 from datetime import datetime, timezone
@@ -18,8 +19,9 @@ DEFAULT_DB_PATH = Path(__file__).resolve().parent.parent / "data" / "subrogation
 class SubrogationDB:
     """Manages the four core tables: claims, documents, decisions, and audit_log."""
 
-    def __init__(self, db_path: str | Path = DEFAULT_DB_PATH) -> None:
-        self.db_path = Path(db_path)
+    def __init__(self, db_path: str | Path | None = None) -> None:
+        resolved = db_path if db_path is not None else (os.getenv("DATABASE_PATH") or DEFAULT_DB_PATH)
+        self.db_path = Path(resolved)
         self.db_path.parent.mkdir(parents=True, exist_ok=True)
         self._init_schema()
 
@@ -301,17 +303,10 @@ class SubrogationDB:
         digest = hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), salt.encode("utf-8"), 100_000)
         return digest.hex()
 
-    def ensure_default_user(self) -> None:
-        """Seed a default local adjuster account if no users exist yet."""
+    def has_users(self) -> bool:
+        """Return True if at least one local adjuster account exists."""
         with self._connect() as conn:
-            count = conn.execute("SELECT COUNT(*) FROM users").fetchone()[0]
-            if count == 0:
-                salt = secrets.token_hex(16)
-                pw_hash = self._hash_password("adjuster123", salt)
-                conn.execute(
-                    "INSERT INTO users (username, role, password_hash, salt, created_at) VALUES (?, ?, ?, ?, ?)",
-                    ("vasu", "Motor Claims Adjuster", pw_hash, salt, self._utc_now()),
-                )
+            return conn.execute("SELECT COUNT(*) FROM users").fetchone()[0] > 0
 
     def register_user(self, username: str, password: str, role: str = "Motor Claims Adjuster") -> tuple[bool, str]:
         """Register a new local adjuster account."""
@@ -334,7 +329,6 @@ class SubrogationDB:
 
     def authenticate_user(self, username: str, password: str) -> Optional[dict[str, Any]]:
         """Verify username and password against SQLite users table."""
-        self.ensure_default_user()
         clean_user = username.strip()
         if not clean_user or not password:
             return None

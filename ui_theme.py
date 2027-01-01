@@ -46,17 +46,17 @@ CSS = """<style>
 .hero p{max-width:74ch;font-size:1.02rem;line-height:1.55;margin:0 0 12px}
 .hero span{color:#CBD5E1;font-size:.86rem}
 .sec-title{font-size:1.05rem;font-weight:700;color:#0F2942;margin:10px 0 6px}
-.shift-brand{font-size:1.28rem;font-weight:800;letter-spacing:.04em;color:#2E1065;line-height:2.2}
-.shift-nav-links{color:#334155;font-size:.92rem;font-weight:500;display:flex;gap:28px;align-items:center;height:38px}
-.shift-h1{font-family:Georgia,'Times New Roman',serif;font-size:2.75rem;line-height:1.12;font-weight:700;color:#1E1042;margin:18px 0 16px}
-.shift-h1 span{color:#4F46E5}
-.shift-lead{font-size:1.05rem;line-height:1.6;color:#475569;max-width:48ch;margin:0 0 18px}
-.shift-sub{font-size:.92rem;line-height:1.55;color:#64748B;max-width:48ch;margin:0 0 22px}
-.shift-frame{background:#fff;border:1px solid #CBD5E1;border-radius:12px;overflow:hidden;box-shadow:0 16px 36px rgba(15,41,66,.12);margin-top:8px}
-.shift-frame-bar{background:linear-gradient(90deg,#1E1B4B,#312E81);color:#fff;padding:10px 16px;font-size:.82rem;font-weight:700;letter-spacing:.04em;display:flex;align-items:center;justify-content:space-between}
-.shift-frame-dots{display:flex;gap:6px}
-.shift-frame-dots i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.35);display:inline-block}
-.shift-frame-body{padding:14px 16px;background:#F8FAFC}
+.hero-brand{font-size:1.28rem;font-weight:800;letter-spacing:.04em;color:#2E1065;line-height:2.2}
+.hero-nav-links{color:#334155;font-size:.92rem;font-weight:500;display:flex;gap:28px;align-items:center;height:38px}
+.hero-h1{font-family:Georgia,'Times New Roman',serif;font-size:2.75rem;line-height:1.12;font-weight:700;color:#1E1042;margin:18px 0 16px}
+.hero-h1 span{color:#4F46E5}
+.hero-lead{font-size:1.05rem;line-height:1.6;color:#475569;max-width:48ch;margin:0 0 18px}
+.hero-sub{font-size:.92rem;line-height:1.55;color:#64748B;max-width:48ch;margin:0 0 22px}
+.preview-frame{background:#fff;border:1px solid #CBD5E1;border-radius:12px;overflow:hidden;box-shadow:0 16px 36px rgba(15,41,66,.12);margin-top:8px}
+.preview-frame-bar{background:linear-gradient(90deg,#1E1B4B,#312E81);color:#fff;padding:10px 16px;font-size:.82rem;font-weight:700;letter-spacing:.04em;display:flex;align-items:center;justify-content:space-between}
+.preview-frame-dots{display:flex;gap:6px}
+.preview-frame-dots i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.35);display:inline-block}
+.preview-frame-body{padding:14px 16px;background:#F8FAFC}
 .auth-box{background:#fff;border:1px solid #DCE3EB;border-radius:12px;padding:24px 28px;box-shadow:0 8px 24px rgba(15,41,66,.06)}
 </style>"""
 

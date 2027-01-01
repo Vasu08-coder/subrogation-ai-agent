@@ -100,20 +100,21 @@ def test_empty_dashboard_summary(tmp_path: Path) -> None:
 
 def test_user_registration_and_authentication(tmp_path: Path) -> None:
     db = SubrogationDB(tmp_path / "users.db")
-    # Default user seeded cleanly
-    default_auth = db.authenticate_user("vasu", "adjuster123")
-    assert default_auth is not None
-    assert default_auth["username"] == "vasu"
-    assert db.authenticate_user("vasu", "wrongpass") is None
+    # Fresh database has no pre-seeded default account
+    assert db.has_users() is False
+    assert db.authenticate_user("anyone", "somepass123") is None
 
-    # Register new user and verify duplicate rejection
+    # Register first user on fresh database and verify duplicate rejection
     ok, _ = db.register_user("arjun", "secret123", role="Senior Claims Adjuster")
     assert ok is True
+    assert db.has_users() is True
     dup_ok, _ = db.register_user("arjun", "secret123")
     assert dup_ok is False
 
+    assert db.authenticate_user("arjun", "wrongpass") is None
     auth = db.authenticate_user("arjun", "secret123")
     assert auth is not None
+    assert auth["username"] == "arjun"
     assert auth["role"] == "Senior Claims Adjuster"
 
     db.update_user_role("arjun", "Subrogation Specialist")
